@@ -366,9 +366,27 @@ DrawText:
 .skip:	addq.l	#1,a0
 	bra.s	.l
 .n2:	bsr	DrawChar
-	addq.w	#8,d0
+	bsr	CharAdv				; proportional font
 	bra.s	.l
 .x:	movem.l	(sp)+,d1-d4/a0
+	rts
+
+; CharAdv: d3 = character -> d0 += its width + 1
+CharAdv:
+	move.l	d3,-(sp)
+	sub.w	#32,d3
+	and.w	#$7f,d3
+	cmp.w	#96,d3
+	blo.s	.ok
+	moveq	#31,d3
+.ok:	move.l	a0,-(sp)
+	lea	FontW,a0
+	move.b	(a0,d3.w),d3
+	ext.w	d3
+	add.w	d3,d0
+	addq.w	#1,d0
+	move.l	(sp)+,a0
+	move.l	(sp)+,d3
 	rts
 
 ; DrawTextS: text with a black shadow one pixel down/right
@@ -392,13 +410,20 @@ TextWidth:
 	beq.s	.x
 	cmp.b	#10,(a0)
 	beq.s	.x
-	cmp.b	#1,(a0)+
+	cmp.b	#1,(a0)
 	bne.s	.c
-	addq.l	#1,a0
+	addq.l	#2,a0
 	bra.s	.l
-.c:	addq.w	#8,d0
+.c:	move.l	d3,-(sp)
+	moveq	#0,d3
+	move.b	(a0)+,d3
+	bsr	CharAdv
+	move.l	(sp)+,d3
 	bra.s	.l
-.x:	move.l	(sp)+,a0
+.x:	tst.w	d0
+	beq.s	.z
+	subq.w	#1,d0				; (no gap after the last one)
+.z:	move.l	(sp)+,a0
 	rts
 
 ; DrawTextC: centred on x = d0

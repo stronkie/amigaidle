@@ -1,4 +1,4 @@
-STRONKIE STATION TYCOON  V0.1 - FREE DEMO
+STRONKIE STATION TYCOON  V0.2 - FREE DEMO
 =============================
 Created By Mark Stronks, Stronkie Soft  (c) 2026
 
@@ -6,12 +6,16 @@ An idle train station tycoon for the Amiga 500.
 
 THE DEMO: Paris only, upgrades up to level 15, no saving.
 
-You run a train station in Paris. Passengers (the coloured dots) walk
-in, buy a ticket at a desk, go through the gates, over the bridge to
-the platform and get on the train. Every seat that is taken pays
-coins. Trains come every 30 seconds and leave when they are full.
-Spend the coins on upgrades, find the slowest part of your station,
+You run a Stronkie Rail station in Paris. Passengers walk in, buy a
+ticket at a desk, go through the gates, over the bridge to the
+platform and get on the train. Every seat that is taken pays coins.
+Trains come every 30 seconds and leave when they are full. Spend the
+coins on upgrades - a red ! shows the slowest part of your station -
 hire a crew, and open new cities: London, Berlin, Rome and Tokyo.
+Stronkie himself takes the train now and then (+1 gem), ghosts from
+Ghost Zappers float through the hall (click to zap them), and the
+Ravenmoor line starts you again with Ravenmoor tickets (+10 % income
+each, for good).
 
 REQUIREMENTS
   Amiga 500, 68000 (7 MHz), Kickstart / Workbench 3.1,
@@ -19,7 +23,9 @@ REQUIREMENTS
   Floppy, hard disk (Install-HD on this disk) or WHDLoad.
 
 CONTROLS
-  Mouse    click the buttons and the coin bags on the floor
+  Mouse    click the buttons, the coin bags and the ghosts
+  Joystick (port 2) moves the pointer, fire = click
+  Cursor keys + RETURN: move between the buttons and press them
   1 2 3    tabs STATION / TRAIN / ROOMS
   Q W E    buy on card 1 / 2 / 3
   B        buy x1 / x10 / max
@@ -51,6 +57,13 @@ DEVELOPER MODE
   F9 one hour of income.
 
 CHANGELOG
+  V0.2 (04.12.2026) - the big overhaul: smooth (double buffered
+  station, no stutter on clicks), new pixel-art stations for every
+  city, new trains, people, font and title, calmer music and softer
+  sounds, the Stronkie universe (Stronkie as a passenger, Ghost
+  Zappers ghosts, posters, the Ravenmoor line), bottleneck warning,
+  daily goal, achievements, level-up pop-ups and fanfares, a faster
+  start, joystick pointer.
   V0.1 (03.12.2026) - first version: Paris, London, Berlin, Rome and
   Tokyo, 8 upgrades per city, 4 crew, shop, 30 tasks, 2x speed and
   2x income, coin bags, saving + money while away, free demo,

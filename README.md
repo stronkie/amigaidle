@@ -8,12 +8,15 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.1 – released on itch (2 euro).** Free demo: `StronkieStationTycoon_V0.1_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.2 – the big overhaul (smooth, new graphics, new sound, the Stronkie universe). V0.1 is on itch (2 euro); V0.2 goes up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
-- 🚉 Top-down flat pastel station: ticket desks, coffee bar, gates, a bridge, an island platform and two tracks; passengers are coloured dots with a little state machine (spawn → ticket desk → gate → platform → board).
-- 🚆 Trains come every 30 seconds to platform 1 and 2, leave when full or when their time is up; the seats fill green as people board, every seat pops up its coins.
+- 🚉 Top-down pixel-art Stronkie Rail station: ticket desks, coffee bar, gates, a bridge, an island platform and two tracks; every city has its own station (floor, walls, decor) and posters of Stronkie Soft games; passengers are little people with a state machine (spawn → ticket desk → gate → platform → board), more of them sit and stand around as the station grows.
+- 🌟 The Stronkie universe: Stronkie himself takes the train now and then (+1 gem), ghosts from Ghost Zappers float through the hall (click to zap them for a bonus), and the Ravenmoor line (prestige) starts you again with Ravenmoor tickets (+10 % income each, for good).
+- 🎯 Clear goals: a red "!" on the slowest part of the station (desks, gates or trains), a goal line on the station, a daily goal, 30 tasks / achievements, "LV 12" pop-ups and fanfares at every 10th level.
+- 🚆 Trains slow down into platform 1 and 2, leave when full or when their time is up; the seats fill as people board, every seat pops up its coins.
+- 🖥️ Smooth: double-buffered station (copper split), sprite-like people with masks, the game runs at the same speed whatever happens on the screen, button presses never stop the game.
 - ⬆️ 8 upgrades per city in 3 tabs (STATION: gate speed, ticket speed, spawn rate · TRAIN: fast seating, seat count, seat revenue · ROOMS: coffee bar, ticket desks), price = base × 1.15^level, BUY x1 / x10 / MAX.
 - 🧑‍✈️ Crew per city (porter, clerk, conductor, station master), shop for gems, 30 tasks, 2x speed (Space, free every 5 minutes) and 2x income.
 - 🌍 5 cities with their own station colours, landmark, upgrades and much bigger coins: London opens at 500M lifetime coins, Berlin 100B, Rome 25T, Tokyo 5QA (64-bit numbers on a 68000).
@@ -22,7 +25,9 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 | | |
 |---|---|
 | ![Title](screenshots/s01_title.png) | ![Train](screenshots/s03_train.png) |
-| ![Tasks](screenshots/s06_tasks.png) | ![Upgrades](screenshots/s07_upgrades.png) |
+| ![London](screenshots/s08_london.png) | ![Tokyo](screenshots/s09_tokyo.png) |
+| ![Rome](screenshots/s10_rome.png) | ![Berlin](screenshots/s11_berlin.png) |
+| ![Routes](screenshots/s05_routes.png) | ![Tasks](screenshots/s06_tasks.png) |
 
 ## Requirements
 
@@ -32,8 +37,8 @@ Amiga 500, 68000 (7 MHz), Kickstart / Workbench 3.1, 1 MB chip memory (8372A Agn
 
 | File | What |
 |---|---|
-| `StronkieStationTycoon_V0.1.adf` | the game (packed, Stronkie Soft boot intro) |
-| `StronkieStationTycoon_V0.1_Demo.adf` | the free demo |
+| `StronkieStationTycoon_V0.2.adf` | the game (packed, Stronkie Soft boot intro) |
+| `StronkieStationTycoon_V0.2_Demo.adf` | the free demo |
 | `itch/…_harddrive.zip`, `itch/…_WHDLoad.zip` | hard drive and WHDLoad versions (game and demo) |
 | `print/` | manual (A5), fold-up box (A3) and disk labels (A4) |
 | `src/` | 68000 source (vasm), `tools/` generators and build script |
@@ -49,13 +54,24 @@ python3 tools/print/make_print.py                           # print kit
 
 ## Controls
 
-Mouse for everything. Keys: 1/2/3 tabs, Q/W/E buy on card 1/2/3, B buy mode, Space speed 2x, I income 2x, T tasks, Esc settings, F1–F5 shop/routes/home/upgrade/crew, M music, S save, HELP help.
+Mouse for everything (or a joystick in port 2: it moves the pointer, fire = click; or the cursor keys + Return on the buttons). Keys: 1/2/3 tabs, Q/W/E buy on card 1/2/3, B buy mode, Space speed 2x, I income 2x, T tasks, Esc settings, F1–F5 shop/routes/home/upgrade/crew, M music, S save, HELP help.
 
 ## Developer mode
 
 CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 +100 gems, F8 open all cities, F9 one hour of income.
 
 ## Changelog
+
+### Since the last itch release (for the next Sunday release)
+
+- **V0.2 (04.12.2026)** – the big overhaul:
+  - **Smooth**: no more stutter when clicking. The station is double buffered (copper split: the top bar and the panel stay on their own screen), people are drawn as masked sprites, only what moved is redrawn, the game time follows the 50 Hz clock (2x speed included), a button press no longer waits 3 frames, a buy updates only its own card and its own price (no full price recalculation), cards are checked one at a time.
+  - **New graphics**: hand-made pixel-art stations for all 5 cities (Paris tiles and star mosaic, London boards + red phone box, Berlin slabs + kiosk, Rome terracotta + fountain, Tokyo mats + vending machines and cherry blossom), new trains built from pieces (nose, seat rows, tail), new people, coin bag, new proportional font, new buttons, new title screen, card icons and hints ("TICKETS 8% FASTER").
+  - **New sound**: calmer, slower music (lower volume), softer coin sound (max 6 a second), softer train horn, cleaner chime, a new fanfare.
+  - **The Stronkie universe**: STRONKIE RAIL station, posters of Stronkie Soft games on the walls, Stronkie as a VIP passenger (10 fares + 1 gem), Ghost Zappers ghosts to zap, the Ravenmoor line (prestige: Ravenmoor tickets, +10 % income each).
+  - **More to do**: bottleneck warning ("SLOW: TICKETS / GATES / TRAINS" and a red !), a goal line every 40 s, daily goal (5 gems), tasks show as achievements (x/30 done), LV pop-ups and fanfares at every 10th level, more people in the hall as the spawn rate grows, coffee steam, trains slow down into the station.
+  - **Balance**: faster start (ticket desk 2.2 s instead of 3 s, the first train after 1 s, more desks cheaper: 2000 coins, x4).
+  - Joystick in port 2 moves the pointer; WHDLoad BaseMem raised for the new graphics.
 
 ### On itch
 

@@ -9,6 +9,8 @@
 ;---------------------------------------------------------------------
 PlayGame:
 	move.w	#1,InGame
+	move.l	VblCount,LastVbl
+	bsr	DailyCheck
 	clr.w	FadeLevel
 	bsr	WritePalette
 	bsr	SetupCity
@@ -21,27 +23,30 @@ PlayGame:
 	bsr	WelcomeMsg
 .loop:	bsr	Frame
 	bsr	PollInput
-	bsr	RunSim
+	bsr	UiTick
+	bsr	RunFrames			; the game time since the last frame
+	tst.w	ShowMap
+	beq.s	.nm
 	tst.w	StationDirty
 	beq.s	.ns
-	bsr	DrawStation
-.ns:	bsr	DrawMoving
-	move.l	FrameCount,d0
-	and.w	#7,d0
-	bne.s	.nt
-	tst.w	TopDirty
+	cmp.w	#2,StationDirty
+	beq.s	.full
+	bsr	RedrawDesks
+	bra.s	.ns
+.full:	bsr	DrawStation
+.ns:	bsr	RenderMap
+	bsr	FlipMap
+.nm:	tst.w	TopDirty
 	beq.s	.nt
+	move.l	FrameCount,d0
+	and.w	#3,d0
+	bne.s	.nt
 	bsr	DrawTop
 .nt:	tst.w	TopBtnDirty
 	beq.s	.nb
 	bsr	TopButtons
-.nb:	move.l	FrameCount,d0
-	divu	#50,d0
-	swap	d0
-	tst.w	d0
-	bne.s	.np
-	move.w	#1,PanelDirty
-.np:	tst.w	PanelDirty
+.nb:	bsr	CardTick			; one card a frame: can it be bought?
+	tst.w	PanelDirty
 	beq.s	.nq
 	bsr	DrawCards
 .nq:	tst.w	NewCity
@@ -70,6 +75,30 @@ PlayGame:
 	clr.w	InGame
 	bsr	StopMusic
 	bsr	FadeOut
+	rts
+
+; RunFrames: one simulation step (RunSim) for every frame since the last
+; time (at most 4, so a slow moment doesn't make the station jump)
+RunFrames:
+	movem.l	d0-d1,-(sp)
+	move.l	VblCount,d0
+	move.l	d0,d1
+	sub.l	LastVbl,d0
+	move.l	d1,LastVbl
+	tst.l	d0
+	bgt.s	.p
+	moveq	#1,d0
+.p:	cmp.l	#4,d0
+	bls.s	.l
+	moveq	#4,d0
+.l:	subq.w	#1,d0
+.r:	bsr	RunSim
+	bsr	AnimPops
+	tst.w	ToastTimer
+	beq.s	.t
+	subq.w	#1,ToastTimer
+.t:	dbf	d0,.r
+	movem.l	(sp)+,d0-d1
 	rts
 
 ; FullRedraw: the station, the top bar and the panel again
@@ -137,7 +166,42 @@ RunSim:
 	move.w	#1,TopBtnDirty
 .nt:	bsr	CheckTasks
 	bsr	CheckCities
+	bsr	FindBottleneck
+	move.w	#1,TopDirty
+	bsr	GoalTicker
 .x:	movem.l	(sp)+,d0-d7/a0-a6
+	rts
+
+; GoalTicker: (once a second) every 40 s the next goal on the news line
+GoalTicker:
+	movem.l	d0-d2/a0-a2,-(sp)
+	addq.w	#1,GoalTick
+	cmp.w	#40,GoalTick
+	blo.s	.x
+	clr.w	GoalTick
+	tst.w	ToastTimer
+	bne.s	.x
+	lea	TaskTab,a2
+	moveq	#0,d2
+.l:	move.l	TasksDone,d0
+	btst	d2,d0
+	beq.s	.got
+	lea	TK_SIZE(a2),a2
+	addq.w	#1,d2
+	cmp.w	#NTASK,d2
+	bne.s	.l
+	bra.s	.x
+.got:	lea	GoalBuf,a1
+	lea	TxtGoal,a0
+.c1:	move.b	(a0)+,(a1)+
+	bne.s	.c1
+	subq.l	#1,a1
+	move.l	TK_TEXT(a2),a0
+.c2:	move.b	(a0)+,(a1)+
+	bne.s	.c2
+	lea	GoalBuf,a0
+	bsr	ShowToast
+.x:	movem.l	(sp)+,d0-d2/a0-a2
 	rts
 
 ; AutoSave: every 10 s / 1 min / 5 min (Settings), not while 0 = off
@@ -246,6 +310,7 @@ HandleInput:
 	bsr	HitButtons
 	tst.w	d0
 	bmi.s	.nc
+	move.w	d0,d7			; the card
 	move.w	Tab,d1
 	mulu	#3,d1
 	add.w	d0,d1
@@ -253,8 +318,12 @@ HandleInput:
 	move.b	(a0,d1.w),d0
 	ext.w	d0
 	bmi.s	.none
+	move.w	d0,d6
 	bsr	BuyUpgrade
-	bra.s	.none
+	bsr	ToScreen
+	move.w	d6,d0
+	bsr	DrawCard			; only this card now (CardTick does
+	bra.s	.none			; the others when the coins change)
 .nc:	; the bottom bar
 	lea	NavBtns,a0
 	bsr	HitButtons
@@ -398,7 +467,7 @@ DevKeys:
 ; MenuOpen: a0 = title - the station stops drawing, a panel over it
 MenuOpen:
 	movem.l	d0-d4/a0,-(sp)
-	clr.w	ShowMap
+	bsr	MapOff
 	bsr	ToScreen
 	moveq	#4,d0
 	moveq	#26,d1
@@ -429,7 +498,8 @@ MenuClear:
 MenuFrame:
 	bsr	Frame
 	bsr	PollInput
-	bsr	RunSim
+	bsr	UiTick
+	bsr	RunFrames
 	move.l	FrameCount,d0
 	and.w	#7,d0
 	bne.s	.x
@@ -638,8 +708,8 @@ RoutesMenu:
 .draw:	bsr	MenuClear
 	moveq	#0,d7
 .r:	move.w	d7,d1
-	mulu	#30,d1
-	add.w	#48,d1
+	mulu	#28,d1
+	add.w	#46,d1
 	move.w	d7,d0
 	lsl.w	#2,d0
 	lea	CityNames,a0
@@ -695,10 +765,19 @@ RoutesMenu:
 	addq.w	#1,d7
 	cmp.w	#NCITY,d7
 	bne	.r
+	ifeq	DEMO
+	bsr	RavenRow
+	endc
 	bsr	MenuWait
 	tst.w	d0
 	bmi.s	.x
-	; go to that city
+	cmp.w	#NCITY,d0
+	bne.s	.city
+	bsr	RavenOpen			; the Ravenmoor line
+	tst.w	d0
+	beq	.draw
+	rts
+.city:	; go to that city
 	cmp.w	City,d0
 	beq	.draw
 	move.w	d0,City
@@ -712,6 +791,129 @@ RoutesMenu:
 	bsr	CityMusic
 	rts
 .x:	rts
+
+;---------------------------------------------------------------------
+; The Ravenmoor line: start again from Paris with Ravenmoor tickets -
+; every ticket gives +10 % income for good.  Tickets = the square root
+; of (coins earned / 100M).
+;---------------------------------------------------------------------
+RavenGain:					; -> d0 = tickets the line gives now
+	movem.l	d1-d3/a0-a1,-(sp)
+	moveq	#0,d1				; lo
+	move.w	#10000,d2			; hi (always too many)
+.l:	move.w	d2,d3
+	sub.w	d1,d3
+	cmp.w	#1,d3
+	bls.s	.x
+	move.w	d1,d3
+	add.w	d2,d3
+	lsr.w	#1,d3				; mid
+	moveq	#0,d0
+	move.w	d3,d0
+	mulu	d3,d0
+	lea	RavenTmp,a0
+	bsr	B_Set
+	move.l	#100000000,d0
+	bsr	B_MulL
+	lea	Lifetime,a1
+	bsr	B_Cmp				; mid^2 x 100M ? lifetime
+	bgt.s	.hi
+	move.w	d3,d1
+	bra.s	.l
+.hi:	move.w	d3,d2
+	bra.s	.l
+.x:	moveq	#0,d0
+	move.w	d1,d0
+	movem.l	(sp)+,d1-d3/a0-a1
+	rts
+
+; RavenRow: the sixth row of ROUTES (row NCITY)
+RavenRow:
+	movem.l	d0-d7/a0-a2,-(sp)
+	lea	TxtRaven,a0
+	moveq	#14,d0
+	move.w	#46+NCITY*28,d1
+	moveq	#C_YELLOW,d2
+	bsr	DrawTextS
+	lea	StrBuf,a0
+	lea	TxtRavenHave,a1
+.c1:	move.b	(a1)+,(a0)+
+	bne.s	.c1
+	subq.l	#1,a0
+	moveq	#0,d0
+	move.w	Raven,d0
+	bsr	FmtNum
+	lea	TxtRavenNow,a1
+.c2:	move.b	(a1)+,(a0)+
+	bne.s	.c2
+	subq.l	#1,a0
+	bsr	RavenGain
+	move.w	d0,d5
+	bsr	FmtNum
+	clr.b	(a0)
+	lea	StrBuf,a0
+	moveq	#14,d0
+	move.w	#46+NCITY*28+10,d1
+	bsr	MText
+	lea	TxtRavenGo,a1
+	moveq	#2,d2
+	tst.w	d5
+	bne.s	.b
+	lea	TxtRaven1B,a1
+	moveq	#1,d2
+.b:	moveq	#NCITY,d0
+	move.w	#46+NCITY*28-2,d1
+	bsr	RowButton
+	movem.l	(sp)+,d0-d7/a0-a2
+	rts
+
+; RavenOpen -> d0 = 1 when the line was opened (the menu closes)
+RavenOpen:
+	movem.l	d1-d7/a0-a6,-(sp)
+	bsr	RavenGain
+	tst.w	d0
+	beq	.no
+	move.w	d0,d7
+	lea	TxtRavenT,a0
+	lea	TxtRavenAsk,a1
+	bsr	Confirm
+	tst.w	d0
+	beq	.no
+	add.w	d7,Raven
+	addq.w	#1,RavenRuns
+	; everything starts again (gems, tasks, Golden tickets stay)
+	lea	Coins,a0
+	move.w	#NCITY*2+2*2-1,d0		; coins of every city, lifetime, income/min
+.c:	clr.l	(a0)+
+	dbf	d0,.c
+	lea	Levels,a0
+	move.w	#NCITY*NUPG+NCITY-1,d0		; the levels and the crew
+.lv:	clr.w	(a0)+
+	dbf	d0,.lv
+	lea	Buckets,a0
+	moveq	#2*12-1,d0
+.bk:	clr.l	(a0)+
+	dbf	d0,.bk
+	move.w	#1,CitiesOpen
+	clr.w	City
+	clr.w	NewCity
+	bsr	SaveGame
+	bsr	FadeOut
+	bsr	SetupCity
+	clr.w	FadeLevel
+	bsr	WritePalette
+	bsr	FullRedraw
+	bsr	FadeIn
+	bsr	CityMusic
+	lea	TxtRavenDone,a0
+	bsr	ShowToast
+	moveq	#SFX_FANFARE,d0
+	bsr	PlaySfx
+	moveq	#1,d0
+	bra.s	.x
+.no:	moveq	#0,d0
+.x:	movem.l	(sp)+,d1-d7/a0-a6
+	rts
 
 ;---------------------------------------------------------------------
 ; CREW: hire people for good (one of each per city)
@@ -816,6 +1018,8 @@ TasksMenu:
 	lea	MenuBtns,a0
 	move.w	#-1,(a0)
 	moveq	#0,d7				; rows
+	bsr	TasksCount			; "12/30 DONE" in the corner
+	bsr	DailyRow			; the goal of today first
 	moveq	#0,d6				; the task
 	lea	TaskTab,a2
 .t:	cmp.w	#NTASK,d6
@@ -882,7 +1086,10 @@ TasksMenu:
 	add.w	d0,d0
 	lea	TaskRow,a0
 	move.w	(a0,d0.w),d6
-	move.w	d6,d0
+	bpl.s	.task
+	bsr	DailyClaim
+	bra	.draw
+.task:	move.w	d6,d0
 	mulu	#TK_SIZE,d0
 	lea	TaskTab,a2
 	add.w	d0,a2
@@ -899,8 +1106,150 @@ TasksMenu:
 	moveq	#SFX_PICKUP,d0
 	bsr	PlaySfx
 	bsr	CheckTasks
+	bsr	CountDone			; every 10th done: a fanfare
+	bsr	Fanfare
 	bra	.draw
 .x:	move.w	#1,TopBtnDirty
+	rts
+
+; TasksCount: how many tasks (achievements) are done, top right
+TasksCount:
+	movem.l	d0-d3/a0-a1,-(sp)
+	bsr	CountDone
+	lea	StrBuf,a0
+	bsr	FmtNum
+	move.b	#'/',(a0)+
+	moveq	#NTASK,d0
+	bsr	FmtNum
+	lea	TxtDoneCnt,a1
+.cp:	move.b	(a1)+,(a0)+
+	bne.s	.cp
+	lea	StrBuf,a0
+	move.w	#250,d0
+	moveq	#31,d1
+	moveq	#C_WHITE,d2
+	bsr	DrawTextS
+	movem.l	(sp)+,d0-d3/a0-a1
+	rts
+
+; CountDone -> d0.l tasks done
+CountDone:
+	movem.l	d1-d2,-(sp)
+	move.l	TasksDone,d1
+	moveq	#0,d0
+	moveq	#NTASK-1,d2
+.c:	btst	d2,d1
+	beq.s	.n
+	addq.l	#1,d0
+.n:	dbf	d2,.c
+	movem.l	(sp)+,d1-d2
+	rts
+
+; DailyTarget -> d0.l passengers to seat today
+DailyTarget:
+	moveq	#0,d0
+	move.w	CitiesOpen,d0
+	mulu	#100,d0
+	add.l	#300,d0
+	rts
+
+; DailyRow: (d7 = row 0) the daily goal with its button, d7 + 1
+DailyRow:
+	movem.l	d0-d6/a0-a2,-(sp)
+	tst.l	DailyDay
+	beq	.x
+	tst.w	DailyDone
+	bne	.x
+	lea	TxtDaily,a0
+	moveq	#12,d0
+	moveq	#48,d1
+	moveq	#C_YELLOW,d2
+	bsr	DrawTextS
+	lea	StrBuf,a0
+	move.l	TotalPass,d0
+	sub.l	DailyStart,d0
+	move.l	d0,d5
+	bsr	DailyTarget
+	cmp.l	d0,d5
+	bls.s	.c
+	move.l	d0,d5
+.c:	move.l	d0,d6
+	move.l	d5,d0
+	bsr	FmtNum
+	move.b	#'/',(a0)+
+	move.l	d6,d0
+	bsr	FmtNum
+	lea	TxtDailyG,a1
+.cp:	move.b	(a1)+,(a0)+
+	bne.s	.cp
+	lea	StrBuf,a0
+	moveq	#12,d0
+	moveq	#58,d1
+	bsr	MText
+	lea	TxtClaim,a1
+	moveq	#2,d2
+	cmp.l	d6,d5
+	bhs.s	.b
+	lea	TxtNotYet,a1
+	moveq	#1,d2
+.b:	moveq	#0,d0
+	moveq	#46,d1
+	bsr	RowButton
+	move.w	#-1,TaskRow
+	movem.l	(sp)+,d0-d6/a0-a2
+	addq.w	#1,d7
+	rts
+.x:	movem.l	(sp)+,d0-d6/a0-a2
+	rts
+
+; DailyClaim: the daily goal's gems
+DailyClaim:
+	movem.l	d0-d1,-(sp)
+	move.l	TotalPass,d1
+	sub.l	DailyStart,d1
+	bsr	DailyTarget
+	cmp.l	d0,d1
+	blo.s	.x
+	move.w	#1,DailyDone
+	addq.l	#5,Gems
+	move.w	#1,TopDirty
+	moveq	#SFX_FANFARE,d0
+	bsr	PlaySfx
+.x:	movem.l	(sp)+,d0-d1
+	rts
+
+; DailyCheck: a new day -> a new daily goal (when the Amiga knows the date)
+DailyCheck:
+	movem.l	d0-d1/a0-a1,-(sp)
+	tst.w	WHDMode
+	bne.s	.x
+	bsr	GetDate
+	tst.l	d0
+	beq.s	.x
+	move.l	DateNow,d0
+	beq.s	.x
+	cmp.l	DailyDay,d0
+	beq.s	.x
+	move.l	d0,DailyDay
+	move.l	TotalPass,DailyStart
+	clr.w	DailyDone
+	lea	TxtDailyNew,a0
+	bsr	ShowToast
+.x:	movem.l	(sp)+,d0-d1/a0-a1
+	rts
+
+; Fanfare: d0 = a count - every 10th: the city tune plays a moment
+Fanfare:
+	movem.l	d0-d1/a0,-(sp)
+	and.l	#$ffff,d0
+	beq.s	.x
+	divu	#10,d0
+	swap	d0
+	tst.w	d0
+	bne.s	.x
+	moveq	#SFX_FANFARE,d0
+	bsr	PlaySfx
+.x:	movem.l	(sp)+,d0-d1/a0
 	rts
 
 ;---------------------------------------------------------------------
@@ -1065,7 +1414,7 @@ UpgradeMenu:
 ;---------------------------------------------------------------------
 NewCityMsg:
 	movem.l	d0-d7/a0-a6,-(sp)
-	clr.w	ShowMap
+	bsr	MapOff
 	lea	SongCity,a0
 	tst.w	MusicOn
 	beq.s	.nm
@@ -1089,7 +1438,7 @@ NewCityMsg:
 
 WelcomeMsg:
 	movem.l	d0-d7/a0-a6,-(sp)
-	clr.w	ShowMap
+	bsr	MapOff
 	lea	StrBuf,a0
 	lea	TxtAway1,a1
 	bsr	StrCopy

@@ -115,60 +115,68 @@ DEMO		equ	0			; 1: the free demo (Paris only)
 	endc
 
 ; ---------------- palette indices (tools/make_art.py) ----------------
-C_BLACK		equ	0
+C_BLACK		equ	0			; ink
 C_WHITE		equ	1
 C_LGREY		equ	2
 C_GREY		equ	3
-C_DGREY		equ	4
+C_MGREY		equ	4
 C_NAVY		equ	5
-C_PANEL		equ	6
-C_PANELM	equ	7
-C_PANELL	equ	8
-C_DGREEN	equ	9
-C_GREEN		equ	10
-C_LIME		equ	11
-C_RED		equ	12
-C_DRED		equ	13
-C_ORANGE	equ	14
+C_DBLUE		equ	6
+C_BLUE		equ	7
+C_LBLUE		equ	8
+C_PBLUE		equ	9
+C_DGREEN	equ	10
+C_GREEN		equ	11
+C_LIME		equ	12
+C_PGREEN	equ	13
+C_DGREY		equ	14
 C_YELLOW	equ	15
-C_FLOOR		equ	16			; the city colours
-C_TILE		equ	17
-C_WALL		equ	18
-C_CYAN		equ	19
-C_DBLUE		equ	20
-C_PURPLE	equ	21
-C_WOOD		equ	22
-C_LWOOD		equ	23
-C_RAIL		equ	24
-C_SLEEPER	equ	25
-C_BALLAST	equ	26
-C_SHADOW	equ	27
-C_BLUE		equ	28
-C_PINK		equ	29
-C_GRASS		equ	30
-C_PEACH		equ	31
+C_ORANGE	equ	16
+C_RED		equ	17
+C_PINK		equ	18
+C_SKIN		equ	19
+C_WOOD		equ	20
+C_LWOOD		equ	21
+C_FLOOR		equ	22			; 22-26: the city colours
+C_TILE		equ	23
+C_GROUT		equ	24
+C_WALL		equ	25
+C_WALLD		equ	26
+C_BALLAST	equ	27
+C_SLEEPER	equ	28
+C_CYAN		equ	29
+C_PURPLE	equ	30
+C_BROWN		equ	31
+C_PANEL		equ	C_LBLUE			; (names the shared UI code uses)
+C_PANELM	equ	C_BLUE
+C_PANELL	equ	C_PBLUE
+C_DRED		equ	C_RED
 C_CREAM		equ	C_LIME
+C_PEACH		equ	C_SKIN
 
 ; ---------------- layout ----------------
 TOPH		equ	24			; the top bar
 MAPY		equ	24			; the station map 24..159
 MAPB		equ	160
 PANY		equ	160			; the upgrade panel
-CARDY		equ	176
-CARDH		equ	58
+CARDY		equ	178
+CARDH		equ	56
 NAVY		equ	238			; the bottom navigation
 TRCLIP		equ	38			; trains are drawn from this line down
-DOCKY		equ	44			; top of a train standing at the platform
-TRK0X		equ	216			; track 1 (platform 1)
-TRK1X		equ	274			; track 2 (platform 2)
-TRKW		equ	30
-ISLX		equ	246			; the island platform 246..273
-GATEX		equ	192			; the gates (service spots)
-DESKY		equ	58			; ticket desk service spots
-NSPOT		equ	45			; waiting spots on the platform
+DOCKY		equ	46			; top of a train standing at the platform
+TRK0X		equ	224			; track 1 (word aligned)
+TRK1X		equ	288			; track 2 (word aligned)
+TRKW		equ	32
+ISLX		equ	256			; the island platform 256..287
+GATEX		equ	182			; the gates (service spots)
+DESKY		equ	62			; ticket desk service spots
+NSPOT		equ	28			; waiting spots on the platform (2 x 14)
+NOSEH		equ	10			; train pieces in the sprite sheet
+ROWH		equ	7
+TAILH		equ	4
 
 ; ---------------- game sizes ----------------
-MAXP		equ	48			; passengers on screen
+MAXP		equ	40			; passengers on screen
 NCITY		equ	5
 NUPG		equ	8			; upgrades per city
 NCREW		equ	4
@@ -200,9 +208,11 @@ P_SPOT		equ	14			; the spot on the platform
 P_WP		equ	16			; the waypoint list (PATH)
 P_ORDER		equ	20			; when it reached the platform
 P_COL		equ	22
-P_OX		equ	24			; drawn at (-1: not)
+P_OX		equ	24			; drawn at, per map buffer (-1: not)
 P_OY		equ	26
-P_SIZE		equ	28
+P_OX1		equ	28
+P_OY1		equ	30
+P_SIZE		equ	32
 PS_FREE		equ	0
 PS_QUEUE	equ	1
 PS_PATH		equ	2
@@ -236,11 +246,14 @@ TR_SIZE		equ	20
 PO_LIFE		equ	0
 PO_X		equ	2
 PO_Y		equ	4
-PO_OX		equ	6			; drawn at (-1)
+PO_OX		equ	6			; drawn at, per map buffer (-1)
 PO_OY		equ	8
 PO_W		equ	10
 PO_TEXT		equ	12			; 10 bytes
-PO_SIZE		equ	22
+PO_OX1		equ	22
+PO_OY1		equ	24
+PO_KEY		equ	26			; where it belongs (one per train)
+PO_SIZE		equ	28
 
 ; tasks
 T_PASS		equ	0			; passengers seated (all cities)
@@ -254,3 +267,16 @@ TK_GEMS		equ	4
 TK_TARGET	equ	6			; 64 bit
 TK_TEXT		equ	14
 TK_SIZE		equ	18
+
+; sprites (sprites.s): 9 rows, a row = mask + 5 planes (longs), 16 shifts
+SPRH		equ	9
+SPRROW		equ	24
+SPRSIZE		equ	SPRH*SPRROW*16
+SPR_BAG		equ	8
+SPR_STRONKIE	equ	9
+SPR_GHOST	equ	10
+
+; the message box on the station (the Stronkie news line)
+TOASTX		equ	4
+TOASTY		equ	146
+TOASTW		equ	184

@@ -38,10 +38,21 @@ UpgTab:	dc.l	25
 	dc.w	115,200
 	dc.l	TxtUCoffee
 	dc.w	2,0
-	dc.l	5000
-	dc.w	500,3
+	dc.l	2000
+	dc.w	400,3
 	dc.l	TxtUDesks
 	dc.w	2,0
+; where an upgrade shows on the station (x, y of the "LV 12")
+UpgSpots:	dc.w	176,70,60,60,30,150,272,44,272,56,272,68,154,46,0,52
+; people in the hall (x, y of the feet, look), per city, -1 = end
+CrowdTab:	dc.l	CrowdParis,CrowdLondon,CrowdBerlin,CrowdRome,CrowdTokyo
+CrowdParis:	dc.w	138,151,2,162,151,5,150,151,7,108,140,1,40,128,4,96,100,6,-1
+CrowdLondon:	dc.w	48,151,3,72,151,1,100,151,6,124,151,0,160,140,2,30,110,5,-1
+CrowdBerlin:	dc.w	130,139,4,170,139,7,72,140,2,40,118,6,100,150,1,104,96,3,-1
+CrowdRome:	dc.w	138,151,0,162,151,3,50,130,5,92,138,7,110,104,2,32,146,4,-1
+CrowdTokyo:	dc.w	128,140,6,166,148,1,84,146,3,50,116,0,104,124,5,30,140,2,-1
+; a hint on every card
+UpgHints:	dc.l	TxtHGate,TxtHTicket,TxtHSpawn,TxtHSeating,TxtHSeats,TxtHRevenue,TxtHCoffee,TxtHDesks
 TabUpg:	dc.b	U_GATE,U_TICKET,U_SPAWN,U_SEATING,U_SEATS,U_REVENUE,U_COFFEE,U_DESKS,-1
 	even
 
@@ -105,120 +116,8 @@ TaskTab:
 	TASK	T_CREW,0,40,0,20,TxtT30
 
 ; the way from a gate over the bridge to the platform (x, y ... -1)
-PathGate1:	dc.w	208,80,208,32,258,32,258,42,-1
-PathGate2:	dc.w	208,124,208,32,258,32,258,42,-1
-
-; a passenger: 5 x 5
-DotPat:		dc.b	$70,$f8,$f8,$f8,$70
-	even
-
-;---------------------------------------------------------------------
-; the station (x, y, w, h, colour)
-;---------------------------------------------------------------------
-StaticRects:
-	dc.w	0,0,320,24,C_DBLUE		; the top bar
-	dc.w	0,23,320,1,C_NAVY
-	dc.w	2,2,92,10,C_NAVY		; coins
-	dc.w	96,2,48,10,C_NAVY		; gems
-	dc.w	212,2,106,10,C_NAVY		; income
-	dc.w	0,24,214,20,C_WALL		; the hall
-	dc.w	0,43,214,1,C_SHADOW
-	dc.w	0,44,214,116,C_FLOOR
-	dc.w	0,44,3,116,C_WALL
-	dc.w	0,156,214,4,C_WALL
-	dc.w	14,156,30,4,C_LWOOD		; the entrance
-	dc.w	100,27,64,11,C_DBLUE		; the city sign
-	dc.w	214,24,92,14,C_SHADOW		; the roof over the tracks
-	dc.w	214,24,92,2,C_GREY
-	dc.w	304,38,16,122,C_GRASS		; outside
-	dc.w	306,24,14,14,C_PANEL
-	dc.w	0,160,320,78,C_PANEL		; the panel
-	dc.w	0,160,320,1,C_NAVY
-	dc.w	0,236,320,20,C_DBLUE		; the bottom bar
-	dc.w	-1
-FloorRects:
-	dc.w	196,50,4,106,C_DGREY		; the gate line
-	dc.w	196,75,4,11,C_FLOOR		; gate 1
-	dc.w	196,119,4,11,C_FLOOR		; gate 2
-	dc.w	194,73,8,2,C_GREEN
-	dc.w	194,86,8,2,C_GREEN
-	dc.w	194,117,8,2,C_GREEN
-	dc.w	194,130,8,2,C_GREEN
-	dc.w	140,98,36,5,C_LWOOD		; benches
-	dc.w	140,103,36,1,C_WOOD
-	dc.w	140,142,36,5,C_LWOOD
-	dc.w	140,147,36,1,C_WOOD
-	dc.w	204,37,9,14,C_GREY		; the stairs up to the bridge
-	dc.w	204,40,9,1,C_DGREY
-	dc.w	204,44,9,1,C_DGREY
-	dc.w	204,48,9,1,C_DGREY
-	dc.w	-1
-TrackRects:
-	dc.w	TRK0X+5,38,2,122,C_RAIL
-	dc.w	TRK0X+23,38,2,122,C_RAIL
-	dc.w	TRK1X+5,38,2,122,C_RAIL
-	dc.w	TRK1X+23,38,2,122,C_RAIL
-	dc.w	ISLX,38,28,122,C_LGREY		; the island platform
-	dc.w	ISLX,38,1,122,C_YELLOW
-	dc.w	ISLX+27,38,1,122,C_YELLOW
-	dc.w	200,28,74,9,C_LGREY		; the bridge
-	dc.w	200,28,74,1,C_DGREY
-	dc.w	200,36,74,1,C_DGREY
-	dc.w	-1
-CoffeeOff:	dc.w	150,44,16,12,C_GREY
-	dc.w	152,46,12,2,C_LGREY
-	dc.w	-1
-CoffeeOn:	dc.w	150,44,16,12,C_DGREY
-	dc.w	150,44,16,2,C_RED
-	dc.w	152,48,12,3,C_PEACH
-	dc.w	155,52,6,4,C_WHITE
-	dc.w	-1
-GemIcon:	dc.w	101,4,3,1,C_PURPLE
-	dc.w	100,5,5,2,C_PURPLE
-	dc.w	101,7,3,2,C_PURPLE
-	dc.w	102,9,1,1,C_PURPLE
-	dc.w	101,5,1,1,C_WHITE
-	dc.w	-1
-Plants:	dc.w	8,52,8,148,186,52,186,146,-1
-
-; the landmarks on the wall (20 x 16, at 176,25)
-Landmarks:	dc.l	LmParis,LmLondon,LmBerlin,LmRome,LmTokyo
-LmParis:	dc.w	9,0,2,4,C_NAVY
-	dc.w	8,4,4,4,C_NAVY
-	dc.w	7,8,6,3,C_NAVY
-	dc.w	5,11,10,1,C_NAVY
-	dc.w	5,12,2,5,C_NAVY
-	dc.w	13,12,2,5,C_NAVY
-	dc.w	-1
-LmLondon:	dc.w	7,3,6,14,C_LWOOD
-	dc.w	8,5,4,4,C_WHITE
-	dc.w	9,0,2,3,C_NAVY
-	dc.w	9,6,1,2,C_NAVY
-	dc.w	-1
-LmBerlin:	dc.w	2,4,16,3,C_LWOOD
-	dc.w	3,7,2,10,C_LWOOD
-	dc.w	7,7,2,10,C_LWOOD
-	dc.w	11,7,2,10,C_LWOOD
-	dc.w	15,7,2,10,C_LWOOD
-	dc.w	8,1,4,3,C_DGREEN
-	dc.w	-1
-LmRome:	dc.w	1,4,18,13,C_LWOOD
-	dc.w	3,6,2,3,C_WOOD
-	dc.w	7,6,2,3,C_WOOD
-	dc.w	11,6,2,3,C_WOOD
-	dc.w	15,6,2,3,C_WOOD
-	dc.w	3,11,2,6,C_WOOD
-	dc.w	7,11,2,6,C_WOOD
-	dc.w	11,11,2,6,C_WOOD
-	dc.w	15,11,2,6,C_WOOD
-	dc.w	-1
-LmTokyo:	dc.w	9,0,2,3,C_RED
-	dc.w	8,3,4,4,C_RED
-	dc.w	7,7,6,1,C_WHITE
-	dc.w	6,8,8,4,C_RED
-	dc.w	5,12,2,5,C_RED
-	dc.w	13,12,2,5,C_RED
-	dc.w	-1
+PathGate1:	dc.w	196,80,207,80,207,52,207,33,270,33,270,44,-1
+PathGate2:	dc.w	196,124,207,124,207,52,207,33,270,33,270,44,-1
 
 ;---------------------------------------------------------------------
 ; buttons: x, y, w, h, id, key, flags, text
@@ -330,6 +229,41 @@ TxtPlat1:	dc.b	'1',0
 TxtPlat2:	dc.b	'2',0
 TxtPerMin:	dc.b	'/MIN',0
 TxtDev:		dc.b	'DEV',0
+TxtNothing:	dc.b	0
+TxtBang:	dc.b	'!',0
+TxtSlowDesk:	dc.b	'SLOW: TICKETS',0
+TxtSlowGate:	dc.b	'SLOW: GATES',0
+TxtSlowTrain:	dc.b	'SLOW: TRAINS',0
+TxtGhostIn:	dc.b	'A GHOST! CLICK IT TO ZAP IT',0
+TxtZapped:	dc.b	'ZAPPED! GHOST ZAPPERS BONUS',0
+TxtStronkieIn:	dc.b	'STRONKIE IS IN THE STATION!',0
+TxtStronkieGem:	dc.b	'STRONKIE TOOK THE TRAIN: +1 GEM',0
+TxtGoal:	dc.b	'GOAL: ',0
+TxtMileX2:	dc.b	' FARES X2',0
+TxtDoneCnt:	dc.b	' DONE',0
+TxtDaily:	dc.b	'TODAY: SEAT PASSENGERS',0
+TxtDailyG:	dc.b	'  -  5 GEMS',0
+TxtDailyNew:	dc.b	'A NEW DAILY GOAL - SEE TASKS',0
+TxtRaven:	dc.b	'THE RAVENMOOR LINE',0
+TxtRavenHave:	dc.b	'TICKETS: ',0
+TxtRavenNow:	dc.b	'  OPEN NOW: +',0
+TxtRavenGo:	dc.b	'OPEN',0
+TxtRaven1B:	dc.b	'AT 100M',0
+TxtRavenT:	dc.b	'THE RAVENMOOR LINE',0
+TxtRavenAsk:	dc.b	'Open the line to Ravenmoor, Stronkie''s',10
+		dc.b	'home town? You start again in Paris',10
+		dc.b	'with no coins and no upgrades, but',10
+		dc.b	'every Ravenmoor ticket gives +10 %',10
+		dc.b	'income for good. Gems and tasks stay.',0
+TxtRavenDone:	dc.b	'THE RAVENMOOR LINE IS OPEN!',0
+TxtHGate:	dc.b	'GATES 8% FASTER',0
+TxtHTicket:	dc.b	'TICKETS 8% FASTER',0
+TxtHSpawn:	dc.b	'MORE PASSENGERS',0
+TxtHSeating:	dc.b	'BOARDING 4% FASTER',0
+TxtHSeats:	dc.b	'+3 SEATS A TRAIN',0
+TxtHRevenue:	dc.b	'+10% COINS A SEAT',0
+TxtHCoffee:	dc.b	'COINS EVERY SECOND',0
+TxtHDesks:	dc.b	'ONE MORE DESK',0
 TxtSaved:	dc.b	'SAVED',0
 TxtX2:		dc.b	'2X ',0
 TxtSpeed:	dc.b	'SPEED 2X',0
@@ -353,7 +287,7 @@ TxtOk:		dc.b	'OK',0
 TxtYes:		dc.b	'YES',0
 TxtNo:		dc.b	'NO',0
 TxtNext:	dc.b	'NEXT',0
-TxtLv:		dc.b	'LEVEL ',0
+TxtLv:		dc.b	'LV ',0
 TxtMaxed:	dc.b	' (MAX)',0
 TxtMax:		dc.b	'MAX',0
 TxtNextCity:	dc.b	'NEXT CITY',0
@@ -439,9 +373,9 @@ TxtCredit:	dc.b	'CREATED BY MARK STRONKS, STRONKIE SOFT',0
 TxtCopyright:	dc.b	'(C) 2026 STRONKIE SOFT',0
 TxtFreeDemo:	dc.b	'FREE DEMO',0
 	ifne	DEMO
-TxtVersion:	dc.b	'DEMO V0.1',0
+TxtVersion:	dc.b	'DEMO V0.2',0
 	else
-TxtVersion:	dc.b	'V0.1',0
+TxtVersion:	dc.b	'V0.2',0
 	endc
 TxtCredits:	dc.b	1,C_DBLUE,'STRONKIE STATION TYCOON',10,10
 		dc.b	1,C_NAVY,'CREATED BY MARK STRONKS,',10
@@ -462,18 +396,19 @@ TxtDemoEnd:	dc.b	'10M COINS - YOU RUN A GREAT STATION!',10,10
 		dc.b	'- SAVING + COINS WHILE YOU ARE AWAY',10,10
 		dc.b	'YOU CAN PLAY ON IN THE DEMO.',0
 TxtHelp1:	dc.b	1,C_DBLUE,'HOW TO PLAY  (1/3)',10,10,1,C_NAVY
-		dc.b	'YOU RUN A TRAIN STATION. PASSENGERS',10
-		dc.b	'(THE DOTS) WALK IN, BUY A TICKET AT A',10
+		dc.b	'YOU RUN A STRONKIE RAIL STATION.',10
+		dc.b	'PASSENGERS WALK IN, BUY A TICKET AT A',10
 		dc.b	'DESK, GO THROUGH THE GATES, OVER THE',10
 		dc.b	'BRIDGE TO THE PLATFORM AND GET ON',10
 		dc.b	'THE TRAIN. EVERY SEAT THAT IS TAKEN',10
 		dc.b	'PAYS COINS. TRAINS COME EVERY 30',10
 		dc.b	'SECONDS AND LEAVE WHEN THEY ARE FULL.',10,10
-		dc.b	'SPEND THE COINS ON UPGRADES TO MAKE',10
-		dc.b	'IT ALL FASTER AND WORTH MORE. FIND',10
-		dc.b	'THE SLOWEST PART OF YOUR STATION:',10
-		dc.b	'A LONG QUEUE AT THE DESKS? HALF EMPTY',10
-		dc.b	'TRAINS? THAT IS WHAT TO UPGRADE NEXT.',10,10
+		dc.b	'SPEND THE COINS ON UPGRADES. A RED !',10
+		dc.b	'ON THE STATION AND THE TOP BAR SHOW',10
+		dc.b	'THE SLOWEST PART: UPGRADE THAT NEXT.',10
+		dc.b	'STRONKIE HIMSELF TAKES THE TRAIN NOW',10
+		dc.b	'AND THEN (+1 GEM) AND GHOSTS FROM',10
+		dc.b	'GHOST ZAPPERS SHOW UP: CLICK TO ZAP!',10,10
 		dc.b	'EARN 500M COINS TO OPEN LONDON!',0
 TxtHelp2:	dc.b	1,C_DBLUE,'THE UPGRADES  (2/3)',10,10,1,C_NAVY
 		dc.b	'STATION: GATE SPEED (FASTER GATES AND',10
@@ -488,7 +423,8 @@ TxtHelp2:	dc.b	1,C_DBLUE,'THE UPGRADES  (2/3)',10,10,1,C_NAVY
 		dc.b	'BUY X1 / X10 / MAX: HOW MANY LEVELS',10
 		dc.b	'A CLICK BUYS. PRICES GO UP 15% A',10
 		dc.b	'LEVEL. CREW: HIRE HELPERS FOR GOOD.',10
-		dc.b	'COIN BAGS ON THE FLOOR: CLICK THEM!',0
+		dc.b	'ROUTES: THE RAVENMOOR LINE STARTS',10
+		dc.b	'AGAIN WITH TICKETS: +10% INCOME EACH.',0
 TxtHelp3:	dc.b	1,C_DBLUE,'KEYS AND GEMS  (3/3)',10,10,1,C_NAVY
 		dc.b	'MOUSE: CLICK THE BUTTONS AND BAGS',10
 		dc.b	'1 2 3   STATION / TRAIN / ROOMS',10
@@ -498,11 +434,11 @@ TxtHelp3:	dc.b	1,C_DBLUE,'KEYS AND GEMS  (3/3)',10,10,1,C_NAVY
 		dc.b	'I       INCOME 2X (3 GEMS)',10
 		dc.b	'T       TASKS     ESC  SETTINGS',10
 		dc.b	'F1-F5   SHOP ROUTES HOME UPGRADE CREW',10
-		dc.b	'M MUSIC  S SAVE  HELP THIS HELP',10,10
-		dc.b	'GEMS: FROM TASKS. SPEED 2X IS FREE',10
-		dc.b	'EVERY 5 MINUTES, ELSE 1 GEM. THE GAME',10
-		dc.b	'SAVES BY ITSELF; WHILE YOU ARE AWAY',10
-		dc.b	'YOUR STATION EARNS 50% (MAX 2 HOURS).',0
+		dc.b	'M MUSIC  S SAVE  HELP THIS HELP',10
+		dc.b	'JOYSTICK IN PORT 2 MOVES THE POINTER.',10
+		dc.b	'GEMS: TASKS AND THE DAILY GOAL. 2X',10
+		dc.b	'SPEED: FREE EVERY 5 MIN, ELSE 1 GEM.',10
+		dc.b	'AWAY: YOUR STATION EARNS 50% (2 H).',0
 TxtT1:		dc.b	'SEAT 10 PASSENGERS',0
 TxtT2:		dc.b	'GATE SPEED TO LEVEL 5',0
 TxtT3:		dc.b	'EARN 10K COINS',0

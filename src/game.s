@@ -29,11 +29,11 @@ SetupCity:
 	moveq	#0,d1
 .d:	move.w	d1,d0
 	lsl.w	#5,d0				; 32 pixels apart
-	add.w	#26,d0
+	add.w	#22,d0
 	move.w	d0,SV_X(a0)
 	move.w	#DESKY,SV_Y(a0)
 	clr.w	SV_DX(a0)
-	move.w	#7,SV_DY(a0)
+	move.w	#8,SV_DY(a0)
 	bsr	.clr
 	lea	SV_SIZE(a0),a0
 	addq.w	#1,d1
@@ -50,13 +50,13 @@ SetupCity:
 	bsr	.clr
 	lea	SV_SIZE(a0),a0
 	dbf	d1,.g
-	move.w	#249,SV_X(a0)			; train door 1
+	move.w	#260,SV_X(a0)			; train door 1
 	move.w	#90,SV_Y(a0)
 	clr.w	SV_DX(a0)
 	move.w	#7,SV_DY(a0)
 	bsr	.clr
 	lea	SV_SIZE(a0),a0
-	move.w	#271,SV_X(a0)			; train door 2
+	move.w	#283,SV_X(a0)			; train door 2
 	move.w	#90,SV_Y(a0)
 	clr.w	SV_DX(a0)
 	move.w	#7,SV_DY(a0)
@@ -74,11 +74,11 @@ SetupCity:
 	move.w	#-200,TR_Y(a0)
 	move.w	#-200,TR_OLDY(a0)
 	clr.w	TR_FILLED(a0)
-	move.w	#1,TR_DIRTY(a0)
-	move.w	#60,TR_TIMER(a0)
+	move.w	#4,TR_DIRTY(a0)
+	move.w	#40,TR_TIMER(a0)
 	tst.w	d1
 	bne.s	.t1
-	move.w	#60+750,TR_TIMER(a0)
+	move.w	#40+750,TR_TIMER(a0)
 .t1:	lea	TR_SIZE(a0),a0
 	dbf	d1,.t
 	; pop-ups, the coin bag
@@ -89,7 +89,8 @@ SetupCity:
 	lea	PO_SIZE(a0),a0
 	dbf	d0,.o
 	clr.w	BagOn
-	move.w	#-1,BagOX
+	move.l	#-1,BagOX
+	move.l	#-1,BagOX+4
 	move.w	#FPS*40,BagTimer
 	move.w	#25,SpawnTimer
 	clr.w	CoffeeTick
@@ -110,13 +111,13 @@ CityPalette:
 .c:	move.w	(a0)+,(a1)+
 	dbf	d0,.c
 	move.w	City,d0
-	mulu	#6,d0
+	mulu	#10,d0
 	lea	CityCols,a0
 	add.w	d0,a0
 	lea	CurPal+C_FLOOR*2,a1
-	move.w	(a0)+,(a1)+
-	move.w	(a0)+,(a1)+
-	move.w	(a0)+,(a1)+
+	moveq	#4,d0
+.cc:	move.w	(a0)+,(a1)+
+	dbf	d0,.cc
 	move.l	#CurPal,PalPtr
 	bsr	WritePalette
 	movem.l	(sp)+,d0/a0-a1
@@ -195,7 +196,7 @@ RecalcStats:
 .w:	move.w	d3,WalkSpd
 	moveq	#U_TICKET,d0
 	bsr	GetLevel
-	move.w	#150,d1
+	moveq	#110,d1
 	moveq	#8,d2
 	bsr	PowTime
 	move.w	d0,d3
@@ -305,9 +306,18 @@ Boosts:
 	moveq	#1,d0
 	bsr	B_Shl
 .ng:	tst.w	IncTimer
-	beq.s	.x
+	beq.s	.nb
 	moveq	#1,d0
 	bsr	B_Shl
+.nb:	move.w	Raven,d0			; Ravenmoor tickets: +10 % each
+	beq.s	.x
+	cmp.w	#3000,d0
+	bls.s	.r
+	move.w	#3000,d0
+.r:	mulu	#10,d0
+	add.w	#100,d0
+	move.l	a1,a0
+	bsr	B_Pct
 .x:	movem.l	(sp)+,d0-d1/a0-a1
 	rts
 
@@ -463,7 +473,7 @@ BuyUpgrade:
 	move.w	d0,d3
 	bsr	BuyCount
 	tst.w	d1
-	beq.s	.no
+	beq	.no
 	bsr	CoinsPtr
 	lea	BuySum,a1
 	bsr	B_Sub
@@ -472,17 +482,36 @@ BuyUpgrade:
 	add.w	d0,d0
 	add.w	d1,(a0,d0.w)
 	move.w	d1,-(sp)
-	bsr	CalcCosts
+	lea	CostCache,a0			; the next price: BuyCount left it in
+	move.w	d3,d0				; BuyTmp (no full CalcCosts: smooth)
+	lsl.w	#3,d0
+	add.w	d0,a0
+	lea	BuyTmp,a1
+	bsr	B_Copy
 	bsr	RecalcStats
 	moveq	#SFX_BUY,d0
 	bsr	PlaySfx
-	cmp.w	#U_DESKS,d3			; a new desk: the station changes
+	move.w	(sp),d1
+	bsr	BuyFeedback
+	cmp.w	#U_SPAWN,d3			; more people in the hall?
+	bne.s	.nsp
+	move.w	d3,d0
+	bsr	GetLevel
+	move.w	d0,d2
+	sub.w	(sp),d2				; the level before
+	ext.l	d0
+	divu	#15,d0
+	ext.l	d2
+	divu	#15,d2
+	cmp.w	d0,d2
+	beq.s	.nsp
+	move.w	#2,StationDirty
+.nsp:	cmp.w	#U_DESKS,d3			; a new desk: the station changes
 	beq.s	.st
 	cmp.w	#U_COFFEE,d3
 	bne.s	.ns
 .st:	move.w	#1,StationDirty
 .ns:	move.w	(sp)+,d0
-	move.w	#1,PanelDirty
 	move.w	#1,TopDirty
 	bra.s	.x
 .no:	moveq	#SFX_BUZZ,d0
@@ -515,7 +544,13 @@ Earn:
 ;---------------------------------------------------------------------
 SimStep:
 	movem.l	d0-d7/a0-a6,-(sp)
-	bsr	Spawn
+	tst.w	CoinCool
+	beq.s	.cc
+	subq.w	#1,CoinCool
+.cc:	tst.w	PopCool
+	beq.s	.pc
+	subq.w	#1,PopCool
+.pc:	bsr	Spawn
 	bsr	Servers_
 	bsr	TrainsStep
 	bsr	Board
@@ -586,17 +621,19 @@ Spawn:
 	dbf	d1,.f
 	bra.s	.x
 .got:	addq.w	#1,NPass
-	move.w	#28*16,P_X(a0)
-	move.w	#157*16,P_Y(a0)
+	moveq	#24,d0
+	bsr	RandRange
+	add.w	#17,d0
+	lsl.w	#4,d0
+	move.w	d0,P_X(a0)
+	move.w	#158*16,P_Y(a0)
 	moveq	#8,d0
 	bsr	RandRange
-	move.b	PassCols(pc,d0.w),d0
-	ext.w	d0
-	move.w	d0,P_COL(a0)
+	move.w	d0,P_COL(a0)			; the look (sprite 0-7)
+	bsr	SpecialGuest
 	move.w	d2,d0
 	bsr	JoinQueue
 .x:	rts
-PassCols:	dc.b	C_GREEN,C_GREEN,C_GREEN,C_DGREEN,C_PINK,C_PEACH,C_CYAN,C_GREEN
 
 ; BestDesk -> d0 = the open desk with the shortest queue (-1: all full)
 BestDesk:
@@ -676,7 +713,8 @@ Arrived:
 ; PassPtr: d0 = passenger number -> a0
 PassPtr:
 	move.l	d0,-(sp)
-	mulu	#P_SIZE,d0
+	and.l	#$ffff,d0
+	lsl.l	#5,d0				; (P_SIZE = 32)
 	lea	Pass,a0
 	add.l	d0,a0
 	move.l	(sp)+,d0
@@ -829,38 +867,27 @@ TakeSeat:
 	move.w	d0,d4
 	clr.w	P_STATE(a0)
 	subq.w	#1,NPass
+	cmp.w	#SPR_STRONKIE,P_COL(a0)
+	bne.s	.ns
+	bsr	StronkieBoards
+.ns:
 	addq.l	#1,TotalPass
 	lea	Trains,a2
 	mulu	#TR_SIZE,d0
 	add.w	d0,a2
 	move.w	TR_FILLED(a2),d3		; the seat
 	addq.w	#1,TR_FILLED(a2)
-	; the seat lights up green
-	move.w	d4,d0
-	move.w	d3,d1
-	bsr	SeatXY				; -> d0, d1
-	movem.w	d0-d1,-(sp)
-	moveq	#6,d2
-	moveq	#6,d3
-	moveq	#C_GREEN,d4
-	tst.w	ShowMap
-	beq.s	.nd
-	move.l	DrawTarget,-(sp)
-	bsr	ToBg
-	bsr	FillRect
-	bsr	ToScreen
-	bsr	FillRect
-	move.l	(sp)+,DrawTarget
-.nd:	movem.w	(sp)+,d0-d1
+	or.w	#4,TR_DIRTY(a2)			; the train with one more seat taken
+	move.w	#TRK0X+16,d0			; the coins pop up on its nose
+	tst.w	d4
+	beq.s	.t0
+	move.w	#TRK1X+16,d0
+.t0:	move.w	#DOCKY+1,d1
 	; the coins
 	lea	PassValue,a1
 	bsr	Earn
-	sub.w	#8,d0
 	bsr	AddPopup
-	moveq	#SFX_COIN,d0
-	tst.w	SfxOn
-	beq.s	.x
-	bsr	PlaySfx
+	bsr	CoinSfx
 .x:	movem.l	(sp)+,d0-d4/a0-a2
 	rts
 
@@ -879,12 +906,12 @@ SeatXY:
 	divu	#3,d1				; row : column
 	move.w	d1,d0				; row
 	swap	d1				; column
-	mulu	#7,d1
+	mulu	#ROWH,d1
 	add.w	d2,d1
-	addq.w	#4,d1				; x
-	mulu	#7,d0
+	addq.w	#6,d1				; x
+	mulu	#ROWH,d0
 	add.w	TR_Y(a0),d0
-	addq.w	#8,d0				; y
+	add.w	#NOSEH+1,d0			; y
 	exg	d0,d1
 	movem.l	(sp)+,d2/a0
 	rts
@@ -914,8 +941,8 @@ TrAway:	subq.w	#1,TR_TIMER(a2)
 	ext.l	d0
 	divu	#3,d0
 	move.w	d0,TR_ROWS(a2)
-	mulu	#7,d0
-	add.w	#11,d0				; the height
+	mulu	#ROWH,d0
+	add.w	#NOSEH+TAILH,d0			; the height
 	move.w	#TRCLIP-2,d1
 	sub.w	d0,d1
 	move.w	d1,TR_Y(a2)
@@ -923,7 +950,7 @@ TrAway:	subq.w	#1,TR_TIMER(a2)
 	move.w	d1,TR_YF(a2)
 	clr.w	TR_FILLED(a2)
 	move.w	#1,TR_STATE(a2)
-	move.w	#1,TR_DIRTY(a2)
+	or.w	#4,TR_DIRTY(a2)
 .x:	rts
 
 TrArrive:
@@ -941,9 +968,9 @@ TrArrive:
 	move.w	#FPS*30,TR_TIMER(a2)
 	; the door of this train: half way down
 	move.w	TR_ROWS(a2),d0
-	mulu	#7,d0
+	mulu	#ROWH,d0
 	lsr.w	#1,d0
-	add.w	#DOCKY+8,d0
+	add.w	#DOCKY+NOSEH,d0
 	move.w	d7,d1
 	addq.w	#6,d1
 	lsl.w	#4,d1
@@ -956,7 +983,7 @@ TrArrive:
 	cmp.w	TR_Y(a2),d0
 	beq.s	.x
 	move.w	d0,TR_Y(a2)
-	move.w	#1,TR_DIRTY(a2)
+	or.w	#4,TR_DIRTY(a2)
 .x:	rts
 
 TrBoard:
@@ -988,7 +1015,7 @@ TrLeave:
 .v:	move.w	TR_YF(a2),d0
 	asr.w	#4,d0
 	move.w	d0,TR_Y(a2)
-	move.w	#1,TR_DIRTY(a2)
+	or.w	#4,TR_DIRTY(a2)
 	cmp.w	#MAPB,d0
 	blt.s	.x
 	clr.w	TR_STATE(a2)
@@ -1116,16 +1143,15 @@ MovePass:
 	bra.s	.n
 .last:	clr.l	P_WP(a0)			; and now to its own spot
 	move.w	P_SPOT(a0),d0
-	ext.l	d0
-	divu	#3,d0				; row : column
-	move.w	d0,d1
-	swap	d0
-	mulu	#6,d0
-	add.w	#254,d0
-	move.w	d0,P_TX(a0)
-	mulu	#7,d1
-	add.w	#50,d1
-	move.w	d1,P_TY(a0)
+	moveq	#0,d1
+	lsr.w	#1,d0				; row, column in X
+	addx.w	d1,d1
+	lsl.w	#3,d1
+	add.w	#268,d1
+	move.w	d1,P_TX(a0)
+	lsl.w	#3,d0
+	add.w	#48,d0
+	move.w	d0,P_TY(a0)
 	bra.s	.n
 .spot:	move.w	#PS_WAIT,P_STATE(a0)
 	move.w	OrderNow,P_ORDER(a0)
@@ -1141,7 +1167,7 @@ BagStep:
 	tst.w	BagOn
 	bne.s	.on
 	subq.w	#1,BagTimer
-	bgt.s	.x
+	bgt	.x
 	move.w	#140,d0				; somewhere on the floor
 	bsr	RandRange
 	add.w	#24,d0
@@ -1152,9 +1178,49 @@ BagStep:
 	move.w	d0,BagY
 	move.w	#1,BagOn
 	move.w	#FPS*10,BagTimer
+	clr.w	BagKind
+	moveq	#3,d0				; one in three: a ghost from Ghost Zappers
+	bsr	RandRange
+	tst.w	d0
+	bne	.x
+	move.w	#1,BagKind
+	move.w	#1,BagDX
+	lea	TxtGhostIn,a0
+	bsr	ShowToast
 	rts
 .on:	subq.w	#1,BagTimer
-	beq.s	.gone
+	beq	.gone
+	tst.w	BagKind
+	beq	.bag
+	; the ghost floats around the hall
+	move.w	BagTimer,d0
+	and.w	#1,d0
+	bne	.x
+	move.w	BagDX,d0
+	add.w	d0,BagX
+	cmp.w	#20,BagX
+	bgt.s	.g1
+	move.w	#1,BagDX
+.g1:	cmp.w	#172,BagX
+	blt.s	.g2
+	move.w	#-1,BagDX
+.g2:	move.w	BagTimer,d0
+	lsr.w	#4,d0
+	and.w	#7,d0
+	move.b	.bob(pc,d0.w),d0
+	ext.w	d0
+	add.w	d0,BagY
+	cmp.w	#62,BagY
+	bge.s	.g3
+	move.w	#62,BagY
+.g3:	cmp.w	#150,BagY
+	ble.s	.x
+	move.w	#150,BagY
+	rts
+.bob:	dc.b	0,-1,0,-1,0,1,0,1
+.bag:
+	tst.w	BagKind				; (ghosts need you to zap them)
+	bne.s	.x
 	moveq	#0,d0				; the porter picks it up after 2 s
 	bsr	HasCrew
 	beq.s	.x
@@ -1192,24 +1258,51 @@ CollectBag:
 	lea	BagVal,a0			; take the bigger one
 	lea	BagTmp,a1
 	bsr	B_Copy
-.k:	lea	BagVal,a1
+.k:	tst.w	BagKind
+	beq.s	.kb
+	lea	BagVal,a0			; a zapped ghost: twice as much
+	moveq	#1,d0
+	bsr	B_Shl
+	lea	TxtZapped,a0
+	bsr	ShowToast
+.kb:	lea	BagVal,a1
 	bsr	Earn
 	move.w	BagX,d0
 	move.w	BagY,d1
 	sub.w	#10,d1
 	bsr	AddPopup
 	moveq	#SFX_PICKUP,d0
-	bsr	PlaySfx
+	tst.w	BagKind
+	beq.s	.ps
+	moveq	#SFX_WHOOSH,d0
+.ps:	bsr	PlaySfx
 	movem.l	(sp)+,d0-d1/a0-a1
 	rts
 
 ;---------------------------------------------------------------------
 ; AddPopup: d0 x, d1 y, (a1) coins -> a "+940" floats up
 ;---------------------------------------------------------------------
-AddPopup:
+AddPopup:					; d0 = the centre x, d1 y, (a1) coins
 	movem.l	d0-d3/a0-a2,-(sp)
 	tst.w	ShowMap
-	beq.s	.x
+	beq	.x
+	tst.w	PopCool				; not more than 2-3 a second
+	bne	.x
+	move.w	#20,PopCool
+	; one already there (the same train)? then it shows the new coins
+	lea	Pops,a2
+	moveq	#NPOP-1,d2
+.k:	tst.w	PO_LIFE(a2)
+	beq.s	.kn
+	cmp.w	PO_KEY(a2),d0
+	bne.s	.kn
+	move.w	PO_Y(a2),d3			; (a pixel up / down: drawn again)
+	cmp.w	d3,d1
+	bne.s	.got
+	subq.w	#1,d1
+	bra.s	.got
+.kn:	lea	PO_SIZE(a2),a2
+	dbf	d2,.k
 	lea	Pops,a2
 	moveq	#NPOP-1,d2
 .f:	tst.w	PO_LIFE(a2)
@@ -1227,11 +1320,8 @@ AddPopup:
 	move.l	a0,a2
 .on:	lea	PO_SIZE(a0),a0
 	dbf	d2,.o
-.got:	move.w	#40,PO_LIFE(a2)
-	tst.w	d0
-	bpl.s	.x0
-	moveq	#0,d0
-.x0:	move.w	d0,PO_X(a2)
+.got:	move.w	#50,PO_LIFE(a2)
+	move.w	d0,PO_KEY(a2)
 	move.w	d1,PO_Y(a2)
 	move.l	a1,a0
 	lea	PO_TEXT(a2),a1
@@ -1240,12 +1330,17 @@ AddPopup:
 	lea	PO_TEXT(a2),a0
 	bsr	TextWidth
 	move.w	d0,PO_W(a2)
-	move.w	PO_X(a2),d1			; keep it on the station
-	add.w	d0,d1
+	lsr.w	#1,d0
+	move.w	PO_KEY(a2),d1
+	sub.w	d0,d1				; centred
+	bpl.s	.x0
+	moveq	#0,d1
+.x0:	move.w	d1,PO_X(a2)
+	add.w	PO_W(a2),d1			; keep it on the station
 	cmp.w	#318,d1
 	bls.s	.x
 	move.w	#318,d1
-	sub.w	d0,d1
+	sub.w	PO_W(a2),d1
 	move.w	d1,PO_X(a2)
 .x:	movem.l	(sp)+,d0-d3/a0-a2
 	rts
@@ -1360,4 +1455,221 @@ CheckCities:
 	move.w	#1,NewCity			; the main loop tells the player
 	endc
 .x:	movem.l	(sp)+,d0/a0-a1
+	rts
+
+;---------------------------------------------------------------------
+; The Stronkie universe: Stronkie himself takes the train now and then
+;---------------------------------------------------------------------
+; SpecialGuest: a0 = a new passenger - sometimes it is Stronkie
+SpecialGuest:
+	move.l	d0,-(sp)
+	tst.w	StronkieOn
+	bne.s	.x
+	moveq	#60,d0
+	bsr	RandRange
+	tst.w	d0
+	bne.s	.x
+	move.w	#SPR_STRONKIE,P_COL(a0)
+	move.w	#1,StronkieOn
+	move.l	a0,-(sp)
+	lea	TxtStronkieIn,a0
+	bsr	ShowToast
+	move.l	(sp)+,a0
+.x:	move.l	(sp)+,d0
+	rts
+
+; StronkieBoards: he pays ten fares and leaves a gem
+StronkieBoards:
+	movem.l	d0/a0-a1,-(sp)
+	clr.w	StronkieOn
+	addq.l	#1,Gems
+	addq.w	#1,StronkieRides
+	lea	BagTmp,a0
+	lea	PassValue,a1
+	bsr	B_Copy
+	moveq	#9,d0
+	bsr	B_MulW
+	lea	BagTmp,a1
+	bsr	Earn
+	lea	TxtStronkieGem,a0
+	bsr	ShowToast
+	moveq	#SFX_CHIME,d0
+	bsr	PlaySfx
+	movem.l	(sp)+,d0/a0-a1
+	rts
+
+; ShowToast: a0 = a message shown on the station for 3 seconds
+ShowToast:
+	move.l	a0,ToastText
+	move.w	#FPS*3,ToastTimer
+	rts
+
+; CoinSfx: the coin sound, not more than 6 times a second
+CoinSfx:
+	tst.w	SfxOn
+	beq.s	.x
+	tst.w	ShowMap
+	beq.s	.x
+	tst.w	CoinCool
+	bne.s	.x
+	move.w	#8,CoinCool
+	move.l	d0,-(sp)
+	moveq	#SFX_COIN,d0
+	bsr	PlaySfx
+	move.l	(sp)+,d0
+.x:	rts
+
+;---------------------------------------------------------------------
+; FindBottleneck: (once a second) the slowest part of the station:
+; WarnOn, WarnX/Y (a "!" on the map), WarnMsg (the top bar)
+;---------------------------------------------------------------------
+FindBottleneck:
+	movem.l	d0-d3/a0-a1,-(sp)
+	clr.w	WarnOn
+	clr.l	WarnMsg
+	; the trains: the platform full of waiting people
+	move.w	NWait,d0
+	cmp.w	#NSPOT-3,d0
+	blo.s	.ng
+	lea	TxtSlowTrain,a0
+	move.w	#272,d0
+	moveq	#42,d1
+	bra.s	.set
+.ng:	; the gates: both queues long
+	lea	Servers+4*SV_SIZE,a1
+	move.w	SV_N(a1),d0
+	add.w	SV_N+SV_SIZE(a1),d0
+	cmp.w	#2*QMAX-4,d0
+	blo.s	.nd
+	lea	TxtSlowGate,a0
+	move.w	#172,d0
+	moveq	#70,d1
+	bra.s	.set
+.nd:	; the desks: every open desk with a long queue
+	lea	Servers,a1
+	moveq	#0,d2
+	move.w	NDesks,d3
+	subq.w	#1,d3
+.d:	add.w	SV_N(a1),d2
+	lea	SV_SIZE(a1),a1
+	dbf	d3,.d
+	move.w	NDesks,d0
+	mulu	#QMAX-3,d0
+	cmp.w	d0,d2
+	blo.s	.x
+	lea	TxtSlowDesk,a0
+	move.w	NDesks,d0
+	lsl.w	#4,d0
+	add.w	#8,d0
+	moveq	#68,d1
+.set:	move.w	d0,WarnX
+	move.w	d1,WarnY
+	move.l	a0,WarnMsg
+	move.w	#1,WarnOn
+	move.l	#TxtBang,WarnText
+	move.w	#4,WarnW
+.x:	movem.l	(sp)+,d0-d3/a0-a1
+	rts
+
+;---------------------------------------------------------------------
+; BuyFeedback: d3 = upgrade, d1 = levels bought: "LV 12" pops up where
+; it happens, every 10th level a fanfare and a message
+;---------------------------------------------------------------------
+BuyFeedback:
+	movem.l	d0-d4/a0-a2,-(sp)
+	move.w	d1,d4
+	move.w	d3,d0
+	bsr	GetLevel
+	move.w	d0,d2				; the new level
+	lea	NumTmp,a0
+	move.b	#'L',(a0)+
+	move.b	#'V',(a0)+
+	move.b	#' ',(a0)+
+	ext.l	d0
+	bsr	FmtNum
+	clr.b	(a0)
+	move.w	d3,d0
+	add.w	d0,d0
+	add.w	d0,d0
+	lea	UpgSpots,a1
+	move.w	(a1,d0.w),d0
+	move.w	d3,d1
+	add.w	d1,d1
+	add.w	d1,d1
+	move.w	2(a1,d1.w),d1
+	cmp.w	#U_DESKS,d3
+	bne.s	.nd
+	move.w	d2,d0				; the new desk
+	subq.w	#1,d0
+	lsl.w	#5,d0
+	add.w	#16,d0
+.nd:	lea	NumTmp,a0
+	bsr	AddTextPop
+	; a tenth level passed?
+	move.w	d2,d0
+	sub.w	d4,d0				; the level before
+	ext.l	d0
+	divu	#10,d0
+	move.w	d2,d1
+	ext.l	d1
+	divu	#10,d1
+	cmp.w	d0,d1
+	beq.s	.x
+	; the message: NAME LV 20!  (seat revenue: income x2)
+	lea	MileBuf,a1
+	move.w	d3,d0
+	bsr	UpgInfo
+	move.l	a1,a2
+	move.l	UG_NAME(a2),a0
+	lea	MileBuf,a1
+.c:	move.b	(a0)+,(a1)+
+	bne.s	.c
+	subq.l	#1,a1
+	lea	NumTmp+2,a0
+.c2:	move.b	(a0)+,(a1)+
+	bne.s	.c2
+	subq.l	#1,a1
+	move.b	#'!',(a1)+
+	clr.b	(a1)
+	cmp.w	#U_REVENUE,d3
+	bne.s	.m
+	lea	TxtMileX2,a0
+.c3:	move.b	(a0)+,(a1)+
+	bne.s	.c3
+.m:	lea	MileBuf,a0
+	bsr	ShowToast
+	moveq	#SFX_FANFARE,d0
+	bsr	PlaySfx
+.x:	movem.l	(sp)+,d0-d4/a0-a2
+	rts
+
+; AddTextPop: d0 x, d1 y, a0 text (up to 9 letters) -> it floats up
+AddTextPop:
+	movem.l	d0-d3/a0-a2,-(sp)
+	tst.w	ShowMap
+	beq.s	.x
+	lea	Pops,a2
+	moveq	#NPOP-1,d2
+.f:	tst.w	PO_LIFE(a2)
+	beq.s	.got
+	lea	PO_SIZE(a2),a2
+	dbf	d2,.f
+	lea	Pops,a2				; all busy: the first one
+.got:	move.w	#72,PO_LIFE(a2)
+	move.w	#-1,PO_KEY(a2)
+	move.w	d0,PO_X(a2)
+	move.w	d1,PO_Y(a2)
+	lea	PO_TEXT(a2),a1
+	moveq	#8,d2
+.c:	move.b	(a0)+,(a1)+
+	dbeq	d2,.c
+	clr.b	(a1)
+	lea	PO_TEXT(a2),a0
+	bsr	TextWidth
+	move.w	d0,PO_W(a2)
+	lsr.w	#1,d0
+	sub.w	d0,PO_X(a2)
+	bpl.s	.x
+	clr.w	PO_X(a2)
+.x:	movem.l	(sp)+,d0-d3/a0-a2
 	rts

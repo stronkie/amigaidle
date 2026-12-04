@@ -595,15 +595,15 @@ song('SongTitle',
      'F^ | Dm | Gm | C7 | Am | D7 | Gm C7 | F^ |'
      'Bb^ | Bb^ | Am | D7 | Gm | C7 | F^ | C7 |'
      'F^ | Dm | Gm | C7 | Am | D7 | Gm C7 | F^ |',
-     'fast', 'vibes', 7, 2, 'AABA', 1964)
+     'swing', 'vibes', 8, 2, 'AABA', 1964)
 song('SongWork0',
      'C^ | Am | Dm | G7 | C^ | A7 | Dm G7 | C^ G7 |'
-     'C^ | Am | Dm | G7 | Em | A7 | Dm G7 | C^ |', 'bossa', 'vibes', 8, 0, 'AB', 4711)
+     'C^ | Am | Dm | G7 | Em | A7 | Dm G7 | C^ |', 'bossa', 'vibes', 10, 0, 'AB', 4711)
 song('SongWork1',
      'G^ | Em | Am | D7 | Bm | E7 | Am D7 | G^ D7 |'
-     'G^ | Em | Am | D7 | C^ | Cm | Am D7 | G^ |', 'swing', 'vibes', 9, 3, 'AB', 1830)
+     'G^ | Em | Am | D7 | C^ | Cm | Am D7 | G^ |', 'bossa', 'vibes', 11, 0, 'AB', 1830)
 song('SongWork2', 'D^ | Bm | Em | A7 | F#m | B7 | Em A7 | D^ A7 |'
-     'D^ | Bm | Em | A7 | G^ | Gm | Em A7 | D^ |', 'bossa', 'trumpet', 8, 0, 'AB', 2026)
+     'D^ | Bm | Em | A7 | G^ | Gm | Em A7 | D^ |', 'bossa', 'vibes', 10, 0, 'AB', 2026)
 song('SongCity', 'F^ | Bb^ | Gm C7 | F^ | Dm | Gm | C7 | F^ |', 'fast', 'trumpet', 6, 2, 'A', 101, stop=True)
 WEEK = ['SongWork0', 'SongWork1', 'SongWork2']
 
@@ -758,16 +758,22 @@ sfx('DIG', dig, vol=40)
 # station chime: ding-dong (arrival)
 ch = mix(bell(784, 0.9, 0.35, ((1, 1), (2.0, .25), (3.0, .1))),
          np.concatenate([np.zeros(int(SFX_FS * 0.32)), bell(622, 0.9, 0.4, ((1, 1), (2.0, .25), (3.0, .1)))]))
-sfx('CHIME', ch, vol=34)
+sfx('CHIME', ch, vol=28)
+# a fanfare: three rising bells (milestones, goals)
+fan = mix(bell(1047, 0.7, 0.25, ((1, 1), (2.0, .2))),
+          np.concatenate([np.zeros(int(SFX_FS * 0.12)), bell(1319, 0.6, 0.25, ((1, 1), (2.0, .2)))]),
+          np.concatenate([np.zeros(int(SFX_FS * 0.24)), bell(1568, 0.8, 0.35, ((1, 1), (2.0, .2)))]))
+sfx('FANFARE', fan, vol=32)
 # train horn: a soft two-tone toot
 t = TT(0.45, FS_SIREN)
 th = (signal.sawtooth(2 * np.pi * 233 * t) + signal.sawtooth(2 * np.pi * 294 * t) + 0.6 * signal.sawtooth(2 * np.pi * 349 * t)) * 0.35
-th = lpf(th, 1500, FS_SIREN) * np.minimum(1, t / 0.03) * np.minimum(1, (0.45 - t) / 0.08)
-sfx('TOOT', th, vol=30, per=P_SIREN)
+th = lpf(th, 1100, FS_SIREN) * np.minimum(1, t / 0.06) * np.minimum(1, (0.45 - t) / 0.12)
+sfx('TOOT', th, vol=22, per=P_SIREN)
 # a coin: tiny high ping (a passenger takes a seat)
 t = T(0.06)
-sfx('COIN', bell(2637, 0.06, 0.02, ((1, 1), (2.0, .3))), vol=18)
-KEEP = ('SELECT', 'TICK', 'BUZZ', 'BUY', 'PICKUP', 'WHOOSH', 'COUNT', 'CHIME', 'TOOT', 'COIN')
+t = T(0.09)
+sfx('COIN', bell(1760, 0.09, 0.03, ((1, 1), (3.0, .15))) * np.minimum(1, t / 0.002), vol=11)
+KEEP = ('SELECT', 'TICK', 'BUZZ', 'BUY', 'PICKUP', 'WHOOSH', 'COUNT', 'CHIME', 'TOOT', 'COIN', 'FANFARE')
 SFX[:] = [x for x in SFX if x[0] in KEEP]
 SFX_NAMES = [s[0] for s in SFX]
 

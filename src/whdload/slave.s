@@ -22,7 +22,7 @@
 	ifnd	ENHANCED
 ENHANCED	equ	0
 	endc
-BASEMEM		equ	$60000			; chip (384 KB: 3 screens + the sound)
+BASEMEM		equ	$74000			; chip (456 KB: 7 screens + the sound)
 	ifne	ENHANCED
 EXPMEM		equ	$c0000			; other (the Enhanced edition is bigger)
 	else

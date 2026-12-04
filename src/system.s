@@ -172,6 +172,18 @@ BuildCopper:
 	addq.l	#8,a0
 	add.l	#PLANESIZE,d0
 	dbf	d1,.p
+	lea	Screen,a0
+	bsr	SetMapView
+	lea	CopUi+2,a0
+	move.l	#Screen+160*SCRW,d0
+	moveq	#NPLANES-1,d1
+.u:	swap	d0
+	move.w	d0,(a0)
+	swap	d0
+	move.w	d0,4(a0)
+	addq.l	#8,a0
+	add.l	#PLANESIZE,d0
+	dbf	d1,.u
 	lea	CopSpr+2,a0
 	lea	SprTable,a1
 	moveq	#7,d1
@@ -291,10 +303,13 @@ WaitVBL:
 Frame:
 	movem.l	d0-d7/a0-a6,-(sp)
 	bsr	WaitVBL
+	jsr	ShowBack			; (when the interrupt didn't yet)
 	bsr	UpdatePointer
 	addq.l	#1,FrameCount
 	tst.w	VblOn				; V2.4: (the interrupt plays them)
 	bne.s	.ni
+	addq.l	#1,VblCount
+	jsr	ShowBack
 	jsr	MusicTick
 	jsr	SfxTick
 .ni:	bsr	ReadInput
@@ -363,12 +378,33 @@ VblIrq:
 	beq.s	.x
 	move.w	#$0020,INTREQ(a5)
 	move.w	#$0020,INTREQ(a5)
+	addq.l	#1,VblCount			; Station Tycoon: the game's clock
+	jsr	ShowBack			; the map buffer drawn last
 	tst.w	SndLock				; the game is changing the sound
 	bne.s	.x
 	jsr	MusicTick
 	jsr	SfxTick
 .x:	movem.l	(sp)+,d0-d7/a0-a6
 	rte
+
+; SetMapView: a0 = the picture shown on the station lines 24-159
+; (Screen, MapA or MapB); call it in the vertical blank
+SetMapView:
+	movem.l	d0-d1/a0-a1,-(sp)
+	move.l	a0,MapShown
+	move.l	a0,d0
+	add.l	#24*SCRW,d0
+	lea	CopMap+2,a1
+	moveq	#NPLANES-1,d1
+.p:	swap	d0
+	move.w	d0,(a1)
+	swap	d0
+	move.w	d0,4(a1)
+	addq.l	#8,a1
+	add.l	#PLANESIZE,d0
+	dbf	d1,.p
+	movem.l	(sp)+,d0-d1/a0-a1
+	rts
 
 ; Wait d0 frames
 Wait:
@@ -451,6 +487,7 @@ ReadInput:
 	bne.s	.lock
 	add.w	d2,MouseX
 	add.w	d3,MouseY
+	bsr	JoyPointer
 .lock:	move.w	MouseX,d0
 	bpl.s	.x1
 	moveq	#0,d0
@@ -482,6 +519,45 @@ ReadInput:
 	and.w	d1,d0
 	or.w	d0,Clicks			; new presses, cleared by the reader
 	movem.l	(sp)+,d0-d3/a0
+	rts
+
+; JoyPointer: a joystick in port 2 moves the pointer too (fire = click)
+JoyPointer:
+	movem.l	d0-d2,-(sp)
+	move.w	JOY1DAT(a5),d0
+	moveq	#0,d1				; dx
+	moveq	#0,d2				; dy
+	btst	#1,d0
+	beq.s	.nr
+	moveq	#1,d1
+.nr:	btst	#9,d0
+	beq.s	.nl
+	moveq	#-1,d1
+.nl:	move.w	d0,-(sp)
+	lsr.w	#1,d0
+	eor.w	d0,(sp)
+	move.w	(sp)+,d0
+	btst	#0,d0
+	beq.s	.nd
+	moveq	#1,d2
+.nd:	btst	#8,d0
+	beq.s	.nu
+	moveq	#-1,d2
+.nu:	move.w	d1,d0
+	or.w	d2,d0
+	bne.s	.mv
+	move.w	#2,JoyAcc
+	bra.s	.x
+.mv:	move.w	JoyAcc,d0
+	cmp.w	#10,d0
+	bhs.s	.f
+	addq.w	#1,JoyAcc
+.f:	lsr.w	#1,d0
+	muls	d0,d1
+	muls	d0,d2
+	add.w	d1,MouseX
+	add.w	d2,MouseY
+.x:	movem.l	(sp)+,d0-d2
 	rts
 
 ; Keyboard: polled CIA-A serial port with manual handshake (from GZ)
@@ -964,6 +1040,12 @@ CopCols:
 	dc.w	$0190,0,$0192,0,$0194,0,$0196,0,$0198,0,$019a,0,$019c,0,$019e,0
 	dc.w	$01a0,0,$01a2,0,$01a4,0,$01a6,0,$01a8,0,$01aa,0,$01ac,0,$01ae,0
 	dc.w	$01b0,0,$01b2,0,$01b4,0,$01b6,0,$01b8,0,$01ba,0,$01bc,0,$01be,0
+; Station Tycoon: the station (lines 24-159) can show another picture than
+; the top bar and the panel - the map is double buffered (SetMapView)
+	dc.w	$43e1,$fffe
+CopMap:	dc.w	$00e0,0,$00e2,0,$00e4,0,$00e6,0,$00e8,0,$00ea,0,$00ec,0,$00ee,0,$00f0,0,$00f2,0
+	dc.w	$cbe1,$fffe
+CopUi:	dc.w	$00e0,0,$00e2,0,$00e4,0,$00e6,0,$00e8,0,$00ea,0,$00ec,0,$00ee,0,$00f0,0,$00f2,0
 	dc.w	$ffff,$fffe
 SprNull:	dc.l	0,0
 

@@ -5,7 +5,7 @@
 
 TitleScreen:
 .top:	bsr	StopMusic
-	clr.w	ShowMap
+	bsr	MapOff
 	move.l	#Palette,PalPtr
 	clr.w	FadeLevel
 	bsr	WritePalette
@@ -141,7 +141,7 @@ ResetRun:
 ;---------------------------------------------------------------------
 HelpScreen:
 	movem.l	d0-d7/a0-a6,-(sp)
-	clr.w	ShowMap
+	bsr	MapOff
 	moveq	#0,d7
 .pg:	bsr	ToScreen
 	moveq	#4,d0
@@ -216,7 +216,7 @@ Credits:
 DemoEndScreen:
 	ifne	DEMO
 	movem.l	d0-d7/a0-a6,-(sp)
-	clr.w	ShowMap
+	bsr	MapOff
 	lea	TxtDemoEndT,a0
 	lea	TxtDemoEnd,a1
 	bsr	MsgBox

@@ -79,6 +79,7 @@ InitAll:
 	include	"data.s"
 	include	"font.s"
 	include	"gen.s"
+	include	"sprites.s"
 	section	code,code
 	include	"player.s"
 	include	"music.s"
@@ -97,6 +98,19 @@ OldView:	ds.l	1
 OldLOF:		ds.l	1
 OldSHF:		ds.l	1
 FrameCount:	ds.l	1
+VblCount:	ds.l	1
+LastVbl:	ds.l	1
+MapShown:	ds.l	1
+MapFront:	ds.l	1
+MapBack:	ds.l	1
+MapNext:	ds.l	1
+PressBtn:	ds.l	1
+WarnText:	ds.l	1
+WarnMsg:	ds.l	1
+ToastShown:	ds.l	2
+ToastText:	ds.l	1
+TopStatOld:	ds.l	1
+LastTopKey:	ds.l	1
 RandSeed:	ds.l	1
 LastButton:	ds.l	1
 PalPtr:		ds.l	1
@@ -121,6 +135,7 @@ MouseX:		ds.w	1
 MouseY:		ds.w	1
 OldJoy0:	ds.w	1
 MouseLock:	ds.w	1
+JoyAcc:		ds.w	1
 Buttons:	ds.w	1
 Clicks:		ds.w	1
 Busy:		ds.w	1
@@ -138,6 +153,24 @@ SfxPanNext:	ds.w	1
 InGame:		ds.w	1
 HaveSave:	ds.w	1
 ShowMap:	ds.w	1
+ShowPending:	ds.w	1
+BackIdx:	ds.w	1
+PressTimer:	ds.w	1
+PressGen:	ds.w	1
+ScreenGen:	ds.w	1
+HaveArt:	ds.w	1
+ArtCity:	ds.w	1
+WarnOn:		ds.w	1
+StronkieOn:	ds.w	1
+BagKind:	ds.w	1
+BagDX:		ds.w	1
+CoinCool:	ds.w	1
+PopCool:	ds.w	1
+ToastOn:	ds.w	1
+WarnX:		ds.w	1
+WarnY:		ds.w	1
+WarnW:		ds.w	1
+ToastTimer:	ds.w	1
 TopDirty:	ds.w	1
 TopBtnDirty:	ds.w	1
 PanelDirty:	ds.w	1
@@ -169,8 +202,9 @@ BagOn:		ds.w	1
 BagTimer:	ds.w	1
 BagX:		ds.w	1
 BagY:		ds.w	1
-BagOX:		ds.w	1
-BagOY:		ds.w	1
+BagOX:		ds.w	4			; x,y as drawn in map buffer 0 / 1
+WarnOX:		ds.w	5			; x,y buffer 0, x,y buffer 1, width
+SteamOX:	ds.w	5
 GateT:		ds.w	1
 TicketT:	ds.w	1
 SpawnT:		ds.w	1
@@ -189,6 +223,11 @@ TDPort:		ds.b	34
 TDReq:		ds.b	48
 PathBuf:	ds.b	80
 NumTmp:		ds.b	16
+MileBuf:	ds.b	48
+GoalBuf:	ds.b	48
+CardLast:	ds.w	3
+CardTickN:	ds.w	1
+GoalTick:	ds.w	1
 StrBuf:		ds.b	200
 CharRows:	ds.b	32
 MenuBtns:	ds.b	BT_SIZE*12+2
@@ -198,9 +237,16 @@ CostTxt:	ds.b	16*3+16*8
 CrewTxt:	ds.b	16*4
 ShopFreeTxt:	ds.b	16
 DotRows:	ds.w	5
+TopCoinStr:	ds.b	24
+TopCoinOld:	ds.b	24
+TopGemStr:	ds.b	16
+TopGemOld:	ds.b	16
+TopIncStr:	ds.b	32
+TopIncOld:	ds.b	32
 		cnop	0,4
 ; 64 bit numbers
 BTmp1:		ds.l	2
+RavenTmp:	ds.l	2
 BTmp2:		ds.l	2
 PassValue:	ds.l	2
 CoffeeVal:	ds.l	2
@@ -223,6 +269,11 @@ Servers:	ds.b	SV_SIZE*NSRV
 Trains:		ds.b	TR_SIZE*2
 Pops:		ds.b	PO_SIZE*NPOP
 PlatSpot:	ds.w	NSPOT
+PRedraw:	ds.b	MAXP
+	even
+StandList:	ds.l	MAXP+1
+DummyPass:	ds.b	P_SIZE
+	even
 ; sound player
 ChState:	ds.b	CHSIZE*4
 SongStart:	ds.l	1
@@ -267,13 +318,25 @@ Golden:		ds.w	NCITY
 MusicOn:	ds.w	1
 SfxOn:		ds.w	1
 AutoMode:	ds.w	1
-		ds.w	15			; (room for later)
+Raven:		ds.w	1			; Ravenmoor tickets (+10 % income each)
+RavenRuns:	ds.w	1			; times the Ravenmoor line was opened
+DailyDay:	ds.l	1			; the day of the daily goal
+DailyStart:	ds.l	1			; passengers when it started
+DailyDone:	ds.w	1
+StronkieRides:	ds.w	1
+		ds.w	7			; (room for later)
 GameStateEnd:
 LoadBuf:	ds.b	GameStateEnd-GameState+16
+SheetBuf:	ds.b	PLANESIZE*NPLANES	; (CPU copies only: any memory)
 
 	section	chipbss,bss_c
 Screen:		ds.b	PLANESIZE*NPLANES
 BgBuf:		ds.b	PLANESIZE*NPLANES
 MapBg:		ds.b	PLANESIZE*NPLANES
+StationBg:	ds.b	PLANESIZE*NPLANES
 SfxBuf:		ds.b	SFXBUFSIZE
 VoiceBuf:	ds.b	16
+
+	section	chipbss2,bss_c
+MapA:		ds.b	PLANESIZE*NPLANES
+MapB:		ds.b	PLANESIZE*NPLANES

@@ -9,7 +9,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 NAME = 'StronkieStationTycoon'
-VER = 'V0.1'
+VER = 'V0.2'
 OUTD = os.path.join(ROOT, 'print')
 os.makedirs(OUTD, exist_ok=True)
 SKY = HexColor('#cceeff'); PANEL = HexColor('#99ccee'); DBLUE = HexColor('#1188bb')
@@ -60,7 +60,7 @@ def manual():
     c.showPage()
 
     y = page('WELCOME')
-    y = para(c, 'Bonjour, station master! You have just been given the keys of a small train station in '
+    y = para(c, 'Bonjour, station master! You have just been given the keys of a small Stronkie Rail station in '
              '<b>Paris</b>. Passengers walk in through the door, buy a ticket at a desk, go through the '
              'gates, climb the stairs, cross the bridge to the platform and get on a train. '
              '<b>Every seat that is taken pays coins.</b>', M, y, W - 2 * M, size=9.4)
@@ -72,7 +72,7 @@ def manual():
     y = shot(c, 's03_train.png', M + 30, y - 12, W - 2 * M - 60, 'Busy at the platform: the seats turn green as passengers board.')
     factbox(c, M, y - 10, W - 2 * M, 'THE SECRET', 'It is not about fast clicking - it is a puzzle. Look for the slowest '
             'part of your station: a long queue at the desks? Half-empty trains? A crowd on the platform? '
-            'That is what to upgrade next.', col=YELLOW)
+            'A red <b>!</b> on the station and "SLOW: ..." on the top bar show you where.', col=YELLOW)
     c.showPage()
 
     y = page('GETTING STARTED')
@@ -95,8 +95,9 @@ def manual():
              'gates; right the bridge, platform 1 and 2 and the trains.<br/>'
              '<b>Bottom:</b> the tabs STATION / TRAIN / ROOMS with three upgrade cards, BUY X1 / X10 / MAX, '
              'and SHOP, ROUTES, HOME, UPGRADE, CREW.', M, y - 8, W - 2 * M, size=8.8)
-    y = factbox(c, M, y - 8, W - 2 * M, 'COIN BAGS', 'Now and then a bag of coins lies on the floor. Click it '
-                'before it disappears: it is worth half a minute of income!', col=GREEN)
+    y = factbox(c, M, y - 8, W - 2 * M, 'BAGS AND GHOSTS', 'Now and then a bag of coins lies on the floor, or a '
+                'ghost from Ghost Zappers floats through the hall. Click it before it disappears: a bag is worth '
+                'half a minute of income, a zapped ghost twice that!', col=GREEN)
     c.showPage()
 
     y = page('UPGRADES')
@@ -128,11 +129,13 @@ def manual():
     y = shot(c, 's06_tasks.png', M + 40, y - 12, W - 2 * M - 80)
     y = para(c, '<b>ROUTES</b> shows your cities. Each city has its own station, coins, upgrades and crew - and '
              'much bigger coins per passenger. London opens at 500M earned, Berlin at 100B, Rome at 25T, '
-             'Tokyo at 5QA.', M, y - 8, W - 2 * M, size=9)
+             'Tokyo at 5QA. <b>The Ravenmoor line</b> (Stronkie\'s home town) starts you again in Paris with '
+             'Ravenmoor tickets: +10% income each, for good. <b>Stronkie</b> himself takes the train now and '
+             'then: 10 fares and a gem! A <b>daily goal</b> in TASKS gives 5 gems more.', M, y - 8, W - 2 * M, size=8.6)
     c.showPage()
 
     y = page('KEYS AND SAVING')
-    keys = [('MOUSE', 'buttons and coin bags'), ('1 2 3', 'STATION / TRAIN / ROOMS'), ('Q W E', 'buy on card 1 / 2 / 3'),
+    keys = [('MOUSE', 'buttons, bags, ghosts (joystick port 2 too)'), ('1 2 3', 'STATION / TRAIN / ROOMS'), ('Q W E', 'buy on card 1 / 2 / 3'),
             ('B', 'buy x1 / x10 / max'), ('SPACE', 'speed 2x, 30 seconds'), ('I', 'income 2x (3 gems)'),
             ('T', 'tasks'), ('ESC', 'settings'), ('F1-F5', 'shop, routes, home, upgrade, crew'),
             ('M', 'music on / off'), ('S', 'save now'), ('HELP', 'how to play')]

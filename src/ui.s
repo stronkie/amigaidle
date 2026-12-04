@@ -144,61 +144,129 @@ DrawButtons:
 	rts
 
 DrawButton:
-	movem.l	d0-d4/a0-a1,-(sp)
+	; Station Tycoon: rounded, with a light top edge and a darker bottom
+	movem.l	d0-d7/a0-a1,-(sp)
 	move.l	a0,a1
 	movem.w	(a1),d0-d3
-	moveq	#C_PANELM,d4
+	lea	BtnColsN,a0			; body, light, dark, text
 	btst	#1,BT_FLAGS+1(a1)
 	beq.s	.nl
-	moveq	#C_DGREEN,d4
-	btst	#3,BT_FLAGS+1(a1)
-	beq.s	.nl
-	moveq	#C_DRED,d4			; the 911 button: red while calls wait
+	lea	BtnColsL,a0
 .nl:	btst	#0,BT_FLAGS+1(a1)
 	beq.s	.ne
-	moveq	#C_PANEL,d4
-.ne:	cmp.l	FocusBtn,a1			; V0.3: the keyboard focus
+	lea	BtnColsD,a0
+.ne:	cmp.l	FocusBtn,a1
 	bne.s	.nf
 	btst	#0,BT_FLAGS+1(a1)
 	bne.s	.nf
-	btst	#1,BT_FLAGS+1(a1)
-	bne.s	.nf
-	moveq	#C_BLUE,d4
-.nf:	bsr	DrawPanelCol
-	btst	#3,BT_FLAGS+1(a1)		; V0.2: a picture button
-	beq.s	.txt
-	sub.w	#32,d2
-	asr.w	#1,d2
-	add.w	d2,d0
-	sub.w	#30,d3
-	asr.w	#1,d3
-	add.w	d3,d1
-	move.w	BT_ID(a1),d2
-	lsl.w	#2,d2
-	lea	BtnImgs,a0
-	move.l	(a0,d2.w),a0
-	bsr	DrawBob
-	bra.s	.x
-.txt:	add.w	d2,d0
+	lea	BtnColsF,a0
+.nf:	moveq	#0,d6				; 1: pressed
+	btst	#2,BT_FLAGS+1(a1)
+	beq.s	.np
+	moveq	#1,d6
+.np:	movem.w	d0-d3,-(sp)
+	; the outline
+	moveq	#C_NAVY,d4
+	addq.w	#2,d0
+	subq.w	#4,d2
+	bsr	FillRect
+	subq.w	#2,d0
+	addq.w	#4,d2
+	addq.w	#2,d1
+	subq.w	#4,d3
+	bsr	FillRect
+	movem.w	(sp),d0-d3
 	addq.w	#1,d0
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#2,d3
+	bsr	FillRect
+	; the body (one pixel lower when pressed)
+	movem.w	(sp),d0-d3
+	move.b	(a0),d4
+	ext.w	d4
+	addq.w	#1,d0
+	add.w	d6,d1
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#3,d3
+	sub.w	d6,d3
+	addq.w	#1,d0
+	subq.w	#2,d2
+	bsr	FillRect			; (x+2, y+1, w-4, h-3)
+	subq.w	#1,d0
+	addq.w	#2,d2
+	addq.w	#1,d1
+	subq.w	#2,d3
+	bsr	FillRect			; (x+1, y+2, w-2, h-5)
+	; the light top edge
+	movem.w	(sp),d0-d3
+	move.b	1(a0),d4
+	ext.w	d4
+	addq.w	#2,d0
+	add.w	d6,d1
+	addq.w	#1,d1
+	subq.w	#4,d2
+	moveq	#1,d3
+	bsr	FillRect
+	; the dark bottom edge (not when pressed)
+	tst.w	d6
+	bne.s	.nb
+	movem.w	(sp),d0-d3
+	move.b	2(a0),d4
+	ext.w	d4
+	addq.w	#2,d0
+	add.w	d3,d1
+	subq.w	#3,d1
+	subq.w	#4,d2
+	moveq	#1,d3
+	bsr	FillRect
+.nb:	movem.w	(sp)+,d0-d3
+	; the text
+	add.w	d2,d0
 	lsr.w	#1,d2
 	sub.w	d2,d0				; centre x
 	lsr.w	#1,d3
 	add.w	d3,d1
 	subq.w	#4,d1				; centre y
+	add.w	d6,d1
+	move.b	3(a0),d2
+	ext.w	d2
+	move.l	a0,d5
 	move.l	BT_TEXT(a1),a0
-	moveq	#C_WHITE,d2
-	cmp.l	FocusBtn,a1
-	bne.s	.nf2
-	moveq	#C_YELLOW,d2
-.nf2:	btst	#0,BT_FLAGS+1(a1)
-	beq.s	.t
-	moveq	#C_PANELL,d2
+	cmp.l	#BtnColsD,d5
+	bne.s	.t
 	bsr	DrawTextC
 	bra.s	.x
 .t:	bsr	DrawTextCS
-.x:	movem.l	(sp)+,d0-d4/a0-a1
+.x:	movem.l	(sp)+,d0-d7/a0-a1
 	rts
+
+	section	uidata,data
+BtnColsN:	dc.b	C_BLUE,C_LBLUE,C_DBLUE,C_WHITE
+BtnColsL:	dc.b	C_GREEN,C_LIME,C_DGREEN,C_WHITE
+BtnColsD:	dc.b	C_GREY,C_LGREY,C_MGREY,C_MGREY
+BtnColsF:	dc.b	C_CYAN,C_PBLUE,C_BLUE,C_WHITE
+	section	code,code
+
+; UiTick: a pressed button comes back up after a few frames (no waiting)
+UiTick:
+	tst.w	PressTimer
+	beq.s	.x
+	subq.w	#1,PressTimer
+	bne.s	.x
+	movem.l	d0/a0,-(sp)
+	move.l	PressBtn,a0
+	bclr	#2,BT_FLAGS+1(a0)
+	move.w	PressGen,d0
+	cmp.w	ScreenGen,d0
+	bne.s	.n
+	move.l	DrawTarget,-(sp)
+	move.l	#Screen,DrawTarget
+	bsr	DrawButton
+	move.l	(sp)+,DrawTarget
+.n:	movem.l	(sp)+,d0/a0
+.x:	rts
 
 ; HitButtons: a0 table -> d0 = id of the button clicked / keyed, or -1.
 ; Uses Click / Key from PollInput.  A right click counts as ESC.
@@ -246,7 +314,7 @@ HitButtons:
 	move.w	#-1,Key				; used: the other tables don't see it
 	bra	.none
 .l:	cmp.w	#-1,(a0)
-	beq.s	.none
+	beq	.none
 	btst	#0,BT_FLAGS+1(a0)
 	bne.s	.next
 	tst.w	d4
@@ -266,15 +334,22 @@ HitButtons:
 	moveq	#SFX_SELECT,d0
 	bsr	PlaySfx
 	movem.l	(sp)+,d0/a0
-	; flash the button
-	bset	#1,BT_FLAGS+1(a0)
+	; press the button: it comes back up in UiTick (Station Tycoon:
+	; no more waiting here, the station keeps running)
+	movem.l	d0/a1,-(sp)
+	tst.w	PressTimer			; an older one up first
+	beq.s	.po
+	move.l	PressBtn,a1
+	bclr	#2,BT_FLAGS+1(a1)
+.po:	bset	#2,BT_FLAGS+1(a0)
+	move.l	DrawTarget,-(sp)
+	move.l	#Screen,DrawTarget
 	bsr	DrawButton
-	bclr	#1,BT_FLAGS+1(a0)
-	movem.l	d0,-(sp)
-	moveq	#3,d0
-	bsr	Wait
-	movem.l	(sp)+,d0
-	bsr	DrawButton
+	move.l	(sp)+,DrawTarget
+	move.l	a0,PressBtn
+	move.w	#5,PressTimer
+	move.w	ScreenGen,PressGen
+	movem.l	(sp)+,d0/a1
 	movem.l	(sp)+,d1-d4/a0
 	rts
 .none:	moveq	#-1,d0
@@ -473,6 +548,7 @@ CountLines:
 ; Popup: d0 x, d1 y, d2 w, d3 h - a framed panel
 Popup:
 	movem.l	d0-d4,-(sp)
+	bsr	MapOff				; (a full screen picture now)
 	moveq	#C_BLACK,d4
 	bsr	FillRect
 	addq.w	#1,d0

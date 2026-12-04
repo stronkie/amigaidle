@@ -5,7 +5,7 @@
 ;=====================================================================
 ; sound.s : tiny 3-channel music player + sound effects on channel 3
 ;=====================================================================
-MUSVOL		equ	34
+MUSVOL		equ	28
 MUSVOL_DUCK	equ	14
 SFXVOL_DUCK	equ	28
 VOICEVOL	equ	54
