@@ -9,7 +9,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 NAME = 'StronkieStationTycoon'
-VER = 'V0.3'
+VER = 'V0.4'
 OUTD = os.path.join(ROOT, 'print')
 os.makedirs(OUTD, exist_ok=True)
 SKY = HexColor('#cceeff'); PANEL = HexColor('#99ccee'); DBLUE = HexColor('#1188bb')
@@ -93,7 +93,7 @@ def manual():
              'SPEED 2X, INCOME 2X, TASKS (lights up when a task is done) and SET (settings).<br/>'
              '<b>Middle:</b> the station. Left the hall with the ticket desks, the coffee bar, benches and the '
              'gates; right the bridge, platform 1 and 2 and the trains.<br/>'
-             '<b>Bottom:</b> the tabs STATION / TRAIN / ROOMS with three upgrade cards, BUY X1 / X10 / MAX, '
+             '<b>Bottom:</b> the tabs STATION / TRAIN / ROOMS / SHOPS with three upgrade cards, BUY X1 / X10 / MAX, '
              'and SHOP, ROUTES, HOME, UPGRADE, CREW.', M, y - 8, W - 2 * M, size=8.8)
     y = factbox(c, M, y - 8, W - 2 * M, 'BAGS AND GHOSTS', 'Now and then a bag of coins lies on the floor, or a '
                 'ghost from Ghost Zappers floats through the hall. Click it before it disappears: a bag is worth '
@@ -108,10 +108,14 @@ def manual():
             ('SEAT COUNT', 'More seats on the next trains (12 up to 39).'),
             ('SEAT REVENUE', 'Coins per passenger: +10% a level, x2 every 10 levels.'),
             ('COFFEE BAR', 'Coins every second, even when nobody travels.'),
-            ('TICKET DESKS', 'Open more desks: up to 4 queues side by side.')]
+            ('TICKET DESKS', 'Open more desks: up to 4 queues side by side.'),
+            ('SECOND LINE', 'You start with one line: this opens platform 2 and its train.'),
+            ('KIOSKS', 'SHOPS tab: newsstand, snacks and flowers - coins every second.'),
+            ('DECORATION', 'Plants, benches, a fountain and a statue: +5% fares a level.'),
+            ('SIGNS + CLOCK', 'Station clock, departure board, ads: +5% fares a level.')]
     for n, t in rows:
-        pixtext(c, n, M, y - 8, 1.0, DBLUE)
-        y = para(c, t, M + 104, y, W - 2 * M - 104, size=8.4) - 6
+        pixtext(c, n, M, y - 7, 0.95, DBLUE)
+        y = para(c, t, M + 112, y + 1, W - 2 * M - 112, size=8.0) - 3
     y = para(c, 'Each card shows the level, the stat now and after buying (for example <b>1.98S&gt;1.88S</b>) '
              'and the price. A green price button means you can buy it. Prices go up 15% a level '
              '(base x 1.15<sup>level</sup>); seat count and ticket desks have only a few levels and go up '
@@ -126,8 +130,10 @@ def manual():
              'Spend them in the <b>SHOP</b>: speed 2x, income 2x, a coin pack (30 minutes of income) and the '
              '<b>Golden Ticket</b> (coins x2 in that city forever). Speed 2x for 30 seconds is free every '
              '5 minutes (SPACE).', M, y - 8, W - 2 * M, size=9)
-    y = shot(c, 's06_tasks.png', M + 40, y - 12, W - 2 * M - 80)
-    y = para(c, '<b>ROUTES</b> shows your cities. Each city has its own station, coins, upgrades and crew - and '
+    y = shot(c, 's13_journey_paris.png', M + 40, y - 12, W - 2 * M - 80)
+    y = para(c, '<b>ROUTES</b> is a map of Europe and Japan: click a city (or press 1-6) and you travel there - '
+             'a little train runs over the map, then you ride the Stronkie Rail express through the landscape '
+             'to your new station. Every city has its own music. Each city has its own station, coins, upgrades and crew - and '
              'much bigger coins per passenger. London opens at 500M earned, Berlin at 100B, Rome at 25T, '
              'Tokyo at 5QA. <b>The Ravenmoor line</b> (Stronkie\'s home town) starts you again in Paris with '
              'Ravenmoor tickets: +10% income each, for good. <b>Stronkie</b> himself takes the train now and '
@@ -135,7 +141,7 @@ def manual():
     c.showPage()
 
     y = page('KEYS AND SAVING')
-    keys = [('MOUSE', 'buttons, bags, ghosts (joystick port 2 too)'), ('1 2 3', 'STATION / TRAIN / ROOMS'), ('Q W E', 'buy on card 1 / 2 / 3'),
+    keys = [('MOUSE', 'buttons, bags, ghosts (joystick port 2 too)'), ('1 2 3 4', 'STATION / TRAIN / ROOMS / SHOPS'), ('Q W E', 'buy on card 1 / 2 / 3'),
             ('B', 'buy x1 / x10 / max'), ('SPACE', 'speed 2x, 30 seconds'), ('I', 'income 2x (3 gems)'),
             ('T', 'tasks'), ('ESC', 'settings'), ('F1-F5', 'shop, routes, home, upgrade, crew'),
             ('M', 'music on / off'), ('S', 'save now'), ('HELP', 'how to play')]
@@ -150,7 +156,7 @@ def manual():
 
     y = page('CREDITS')
     y = para(c, '<b>Stronkie Station Tycoon</b> ' + VER + '<br/>Created By Mark Stronks, Stronkie Soft<br/><br/>'
-             'Idea and game design: Mark Stronks<br/>Code, graphics and music written with Claude (Anthropic)<br/>'
+             'Idea and game design: Mark Stronks<br/>Journey pictures: Mark Stronks<br/>Code, graphics and music written with Claude (Anthropic)<br/>'
              'Boot intro music "intro numma" by Animal / Superior Art Creations<br/><br/>'
              'Thanks to everybody who tests and sends feedback on itch.io and the Stronkie Soft Discord!<br/><br/>'
              'https://stronkie.itch.io/', M, y, W - 2 * M, size=9.6)

@@ -46,6 +46,7 @@ PlayGame:
 	beq.s	.nb
 	bsr	TopButtons
 .nb:	bsr	CardTick			; one card a frame: can it be bought?
+	bsr	AmbTick				; V0.4: the sounds of the station
 	addq.w	#1,AvailTick
 	cmp.w	#10,AvailTick
 	blo.s	.na

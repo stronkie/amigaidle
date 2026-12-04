@@ -8,7 +8,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.3 (fixes). V0.2 – the big overhaul – is on itch (2 euro); V0.3 goes up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.4 (world map, photo journey between the cities, second line + shops, music per city, station sounds). V0.2 is on itch (2 euro); V0.3 and V0.4 go up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
@@ -28,6 +28,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 | ![London](screenshots/s08_london.png) | ![Tokyo](screenshots/s09_tokyo.png) |
 | ![Rome](screenshots/s10_rome.png) | ![Berlin](screenshots/s11_berlin.png) |
 | ![Routes](screenshots/s05_routes.png) | ![Tasks](screenshots/s06_tasks.png) |
+| ![The journey to Paris](screenshots/s13_journey_paris.png) | ![Shops](screenshots/s15_shops.png) |
 
 ## Requirements
 
@@ -37,8 +38,8 @@ Amiga 500, 68000 (7 MHz), Kickstart / Workbench 3.1, 1 MB chip memory (8372A Agn
 
 | File | What |
 |---|---|
-| `StronkieStationTycoon_V0.3.adf` | the game (packed, Stronkie Soft boot intro) |
-| `StronkieStationTycoon_V0.3_Demo.adf` | the free demo |
+| `StronkieStationTycoon_V0.4.adf` | the game (packed, Stronkie Soft boot intro) |
+| `StronkieStationTycoon_V0.4_Demo.adf` | the free demo |
 | `itch/…_harddrive.zip`, `itch/…_WHDLoad.zip` | hard drive and WHDLoad versions (game and demo) |
 | `print/` | manual (A5), fold-up box (A3) and disk labels (A4) |
 | `src/` | 68000 source (vasm), `tools/` generators and build script |
@@ -54,7 +55,7 @@ python3 tools/print/make_print.py                           # print kit
 
 ## Controls
 
-Mouse for everything (or a joystick in port 2: it moves the pointer, fire = click; or the cursor keys + Return on the buttons). Keys: 1/2/3 tabs, Q/W/E buy on card 1/2/3, B buy mode, Space speed 2x, I income 2x, T tasks, Esc settings, F1–F5 shop/routes/home/upgrade/crew, M music, S save, HELP help.
+Mouse for everything (or a joystick in port 2: it moves the pointer, fire = click; or the cursor keys + Return on the buttons). Keys: 1/2/3/4 tabs (1–6 on the world map: travel), Q/W/E buy on card 1/2/3, B buy mode, Space speed 2x, I income 2x, T tasks, Esc settings, F1–F5 shop/routes/home/upgrade/crew, M music, S save, HELP help.
 
 ## Developer mode
 
@@ -64,6 +65,7 @@ CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 
 
 ### Since the last itch release (for the next Sunday release)
 
+- **V0.4 (04.12.2026)** – ROUTES is now a world map of Europe with Japan: click a city (or press 1–6) and a little train runs over the map to it, then a photo-like journey plays – a parallax train ride made from Mark's pictures, about 300 colours on screen (16 per band, the copper swaps the colour banks), every layer scrolling at its own speed; the trip to Paris runs into the evening panorama and stops at the Eiffel tower, the other cities get their own light (London grey day, Berlin dusk, Rome warm afternoon, Tokyo night, Ravenmoor moonlight). The journey pictures load from `Station.trv` on the disk. You start with one line: platform 2 is closed until you buy SECOND LINE (ROOMS). New SHOPS tab: kiosks (coins every second), decoration and signs + clock (+5 % fares a level and a prettier station). Every city has its own music: Paris musette accordion, London pop, Berlin electro, Rome tarantella mandolin, Tokyo city pop. Station sounds: the crowd murmurs (louder with more people), bing-bong announcements, brakes when a train comes in, the guard's whistle and the door beeps when it leaves. Old saves keep platform 2 in every city they had opened.
 - **V0.3 (04.12.2026)** – fixes: the screen no longer goes black while the game saves (the display stays on during disk access; under WHDLoad it autosaves every 5 minutes at most, a WHDLoad save swaps to the OS); every message box waits for a fresh click on OK (no left-over click or key closes it), a station picture can no longer cover a message; a "Welcome to your station in ..." box when you travel to a city and a box when the Ravenmoor line opens; station messages stay 5 seconds; tabs and the UPGRADE button turn purple when there is an upgrade you can buy.
 
 ### On itch

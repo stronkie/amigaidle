@@ -1,4 +1,4 @@
-STRONKIE STATION TYCOON  V0.3 - FREE DEMO
+STRONKIE STATION TYCOON  V0.4 - FREE DEMO
 =============================
 Created By Mark Stronks, Stronkie Soft  (c) 2026
 
@@ -26,7 +26,8 @@ CONTROLS
   Mouse    click the buttons, the coin bags and the ghosts
   Joystick (port 2) moves the pointer, fire = click
   Cursor keys + RETURN: move between the buttons and press them
-  1 2 3    tabs STATION / TRAIN / ROOMS
+  1 2 3 4  tabs STATION / TRAIN / ROOMS / SHOPS
+  1-6      on the world map (ROUTES): travel to that city
   Q W E    buy on card 1 / 2 / 3
   B        buy x1 / x10 / max
   SPACE    speed 2x for 30 seconds (free every 5 minutes, else 1 gem)
@@ -40,7 +41,10 @@ UPGRADES (price = base x 1.15 ^ level)
   STATION  gate speed, ticket speed, spawn rate
   TRAIN    fast seating, seat count (12..39 seats), seat revenue
            (+10% a level, x2 every 10 levels)
-  ROOMS    coffee bar (coins every second), ticket desks (1..4)
+  ROOMS    coffee bar (coins every second), ticket desks (1..4),
+           SECOND LINE (opens platform 2)
+  SHOPS    kiosks (coins every second), decoration and
+           signs + clock (+5% fares a level, a prettier station)
   Seat count and ticket desks have only a few levels, so their price
   goes up faster (x1.6 and x5 a level).
 
@@ -57,6 +61,14 @@ DEVELOPER MODE
   F9 one hour of income.
 
 CHANGELOG
+  V0.4 (04.12.2026) - a world map for ROUTES (click a city or press
+  1-6), a photo-like journey to the new city (parallax train ride in
+  about 300 colours, the Paris trip ends at the Eiffel tower),
+  you start with one line - the SECOND LINE opens platform 2, new
+  SHOPS tab (kiosks, decoration, signs + clock), its own music style
+  in every city (Paris musette, London pop, Berlin electro, Rome
+  tarantella, Tokyo city pop), station sounds (crowd, announcements,
+  brakes, door beeps, the guard's whistle). Old saves keep platform 2.
   V0.3 (04.12.2026) - no more black screen while saving, message
   boxes wait for OK, a welcome box when you travel to a city, purple
   tabs / UPGRADE button when you can buy an upgrade.

@@ -415,9 +415,9 @@ TxtCredit:	dc.b	'CREATED BY MARK STRONKS, STRONKIE SOFT',0
 TxtCopyright:	dc.b	'(C) 2026 STRONKIE SOFT',0
 TxtFreeDemo:	dc.b	'FREE DEMO',0
 	ifne	DEMO
-TxtVersion:	dc.b	'DEMO V0.3',0
+TxtVersion:	dc.b	'DEMO V0.4',0
 	else
-TxtVersion:	dc.b	'V0.3',0
+TxtVersion:	dc.b	'V0.4',0
 	endc
 TxtCredits:	dc.b	1,C_DBLUE,'STRONKIE STATION TYCOON',10,10
 		dc.b	1,C_NAVY,'CREATED BY MARK STRONKS,',10

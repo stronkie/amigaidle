@@ -22,11 +22,11 @@
 	ifnd	ENHANCED
 ENHANCED	equ	0
 	endc
-BASEMEM		equ	$74000			; chip (456 KB: 7 screens + the sound)
+BASEMEM		equ	$7c000			; chip (496 KB: 7 screens + the sound, V0.4)
 	ifne	ENHANCED
 EXPMEM		equ	$c0000			; other (the Enhanced edition is bigger)
 	else
-EXPMEM		equ	$30000			; other (192 KB: code and data)
+EXPMEM		equ	$40000			; other (256 KB: code and data, V0.4)
 	endc
 CHIPSTART	equ	$1000
 STACKSIZE	equ	$2000

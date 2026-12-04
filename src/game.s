@@ -1042,7 +1042,7 @@ TrArrive:
 	lsl.w	#4,d1
 	lea	Servers,a0
 	move.w	d0,SV_Y(a0,d1.w)
-	moveq	#SFX_CHIME,d0
+	moveq	#SFX_BRAKE,d0			; V0.4: the brakes squeal
 	bsr	TrainSfx
 .mv:	move.w	TR_YF(a2),d0
 	asr.w	#4,d0
@@ -1068,8 +1068,12 @@ TrBoard:
 	bne.s	.x
 .go:	move.w	#3,TR_STATE(a2)
 	move.w	#4,TR_VEL(a2)
-	moveq	#SFX_TOOT,d0
+	moveq	#SFX_WHISTLE,d0			; V0.4: the whistle, the doors, off
 	bsr	TrainSfx
+	moveq	#SFX_DOORS,d0
+	bsr	AmbQueue
+	moveq	#SFX_TOOT,d0
+	bsr	AmbQueue
 .x:	rts
 
 TrLeave:
@@ -1096,6 +1100,71 @@ TrainSfx:
 	beq.s	.x
 	bsr	PlaySfx
 .x:	rts
+
+;---------------------------------------------------------------------
+; V0.4: the sounds of the station - the crowd murmurs (louder with more
+; people), now and then an announcement, the train sounds one after the
+; other.  All on the effects channel, only while it is free.
+;---------------------------------------------------------------------
+; AmbQueue: d0 = an effect to play when the channel is free (2 at most)
+AmbQueue:
+	tst.w	ShowMap
+	beq.s	.x
+	cmp.w	#2,AmbQN
+	bhs.s	.x
+	move.l	a0,-(sp)
+	lea	AmbQ,a0
+	add.w	AmbQN,a0
+	add.w	AmbQN,a0
+	move.w	d0,(a0)
+	addq.w	#1,AmbQN
+	move.l	(sp)+,a0
+.x:	rts
+
+; AmbTick: every frame while the station is on screen
+AmbTick:
+	movem.l	d0-d1/a0/a5,-(sp)
+	tst.w	AmbPA
+	beq.s	.p
+	subq.w	#1,AmbPA
+.p:	tst.w	SfxOn
+	beq	.x
+	tst.w	ShowMap
+	beq	.x
+	tst.w	SfxTicks			; the channel is busy
+	bne.s	.x
+	tst.w	AmbQN
+	beq.s	.nq
+	move.w	AmbQ,d0				; the next train sound
+	move.w	AmbQ+2,AmbQ
+	subq.w	#1,AmbQN
+	bsr	PlaySfx
+	bra.s	.x
+.nq:	tst.w	AmbPA
+	bne.s	.mur
+	move.w	#FPS*30,d0			; an announcement every 40-70 s
+	bsr	RandRange
+	add.w	#FPS*40,d0
+	move.w	d0,AmbPA
+	moveq	#SFX_PA,d0
+	bsr	PlaySfx
+	bra.s	.x
+.mur:	move.w	NPass,d1			; the crowd
+	beq.s	.x
+	moveq	#SFX_MURMUR,d0
+	bsr	PlaySfx
+	addq.w	#1,SndLock
+	lsr.w	#2,d1
+	addq.w	#4,d1
+	cmp.w	#14,d1
+	bls.s	.v
+	moveq	#14,d1
+.v:	move.w	d1,SfxVol
+	lea	CUSTOM,a5
+	bsr	SfxVolumes
+	subq.w	#1,SndLock
+.x:	movem.l	(sp)+,d0-d1/a0/a5
+	rts
 
 ;---------------------------------------------------------------------
 ; Board: a boarding train calls the waiting passengers to its door

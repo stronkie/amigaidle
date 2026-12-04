@@ -162,6 +162,9 @@ PressGen:	ds.w	1
 ScreenGen:	ds.w	1
 HaveArt:	ds.w	1
 ArtCity:	ds.w	1
+AmbQ:		ds.w	2			; V0.4 the station sounds
+AmbQN:		ds.w	1
+AmbPA:		ds.w	1
 TrvDest:	ds.w	1			; V0.4 the journey
 TrvT:		ds.w	1
 TrvOut:		ds.w	1

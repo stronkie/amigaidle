@@ -289,6 +289,94 @@ I_RIM = add_drum('smp_rim', room(rim(FS_HI), FS_HI, 0.15), 30)
 I_HAT = add_drum('smp_hat', chick(FS_HI, 0.05) * 0.8, 22)
 I_KICKH = add_drum('smp_kickhat', room(mix(kick(FS_HI, 0.25 * DL), chick(FS_HI, 0.05) * 0.5), FS_HI, 0.15), 44)
 
+
+# ---- V0.4: an instrument per city
+def accordion_sample():
+    """Paris: a musette accordion - two reeds a little apart (the wobble)"""
+    L, k = 32, 48
+    amps = [1.0, 0.7, 0.55, 0.45, 0.35, 0.3, 0.22, 0.15, 0.1, 0.06]
+    loop = L * k
+    A = loop
+    t = np.arange(A + loop)
+    x = np.zeros(len(t))
+    for h, a in enumerate(amps, 1):
+        x += a * np.sin(2 * np.pi * h * t / L + h)
+        x += 0.8 * a * np.sin(2 * np.pi * h * (k + 1) / k * t / L + 2 * h)     # the second reed
+    x *= np.minimum(1, t / 200.0)
+    return to8(x, 100), A, loop
+
+
+def saw_sample(L=32, k=24, n=14, bright=1.0):
+    """Berlin: a detuned saw synth"""
+    loop = L * k
+    A = loop
+    t = np.arange(A + loop)
+    x = np.zeros(len(t))
+    for h in range(1, n + 1):
+        a = (1.0 / h) * (bright ** (h - 1))
+        x += a * np.sin(2 * np.pi * h * t / L)
+        x += 0.7 * a * np.sin(2 * np.pi * h * (k + 1) / k * t / L + h * 0.5)
+    return to8(fade_in(x, 6), 104), A, loop
+
+
+def mandolin_sample():
+    """Rome: a plucked mandolin (two strings), bright and short"""
+    L = 32
+    A = L * 70
+    t = np.arange(A + L)
+    x = np.zeros(len(t))
+    for h in range(1, 12):
+        dec = np.exp(-t * h / 900.0)
+        x += (1.0 / h ** 0.8) * dec * (np.sin(2 * np.pi * h * t / L) + 0.8 * np.sin(2 * np.pi * h * 1.004 * t / L + h))
+    x[:30] += rng.normal(0, 1, 30) * np.linspace(0.8, 0, 30)
+    x[A:] = x[A - L:A] * 0 + np.sin(2 * np.pi * t[A:] / L) * 0.05
+    return to8(x, 110), A, L
+
+
+def square_sample():
+    """London: a round square lead (pop)"""
+    L = 32
+    A = L * 8
+    t = np.arange(A + L)
+    x = np.zeros(len(t))
+    for h in (1, 3, 5, 7, 9, 11):
+        x += (1.0 / h) * 0.9 ** h * np.sin(2 * np.pi * h * t / L)
+    x += 0.25 * np.sin(2 * np.pi * 2 * t / L)
+    return to8(fade_in(x, 8), 100), A, L
+
+
+def brass_sample():
+    """Tokyo: city pop synth brass"""
+    L, k = 32, 16
+    loop = L * k
+    A = loop * 2
+    t = np.arange(A + loop)
+    x = np.zeros(len(t))
+    for h in range(1, 10):
+        a = 0.85 ** h
+        x += a * np.sin(2 * np.pi * h * t / L)
+        x += 0.6 * a * np.sin(2 * np.pi * h * (k + 1) / k * t / L + h)
+    swell = np.minimum(1, t / 600.0)
+    x *= 0.4 + 0.6 * swell
+    return to8(x, 100), A, loop
+
+
+d, ls, ll = accordion_sample()
+I_ACCORDION = add_inst('smp_accordion', d, ls, ll, 46, 0, 40, vib=1)
+d, ls, ll = saw_sample()
+I_SAW = add_inst('smp_saw', d, ls, ll, 40, 1, 24, vib=0)
+d, ls, ll = saw_sample(L=128, k=4, n=10, bright=0.8)
+I_SAWBASS = add_inst('smp_sawbass', d, ls, ll, 52, 2, 20)
+d, ls, ll = mandolin_sample()
+I_MANDOLIN = add_inst('smp_mandolin', d, ls, ll, 48, 3, 4)
+d, ls, ll = square_sample()
+I_SQUARE = add_inst('smp_square', d, ls, ll, 38, 0, 34, vib=1)
+d, ls, ll = brass_sample()
+I_BRASS = add_inst('smp_brass', d, ls, ll, 42, 0, 38, vib=1)
+LEADS = {'vibes': None, 'trumpet': None, 'accordion': I_ACCORDION, 'saw': I_SAW, 'mandolin': I_MANDOLIN,
+         'square': I_SQUARE, 'brass': I_BRASS}
+SUSTAIN = ('trumpet', 'accordion', 'saw', 'square', 'brass')
+
 # ============================================================ composition
 NOTE = {'C': 0, 'Db': 1, 'C#': 1, 'D': 2, 'Eb': 3, 'D#': 3, 'E': 4, 'F': 5, 'Gb': 6, 'F#': 6, 'G': 7,
         'Ab': 8, 'G#': 8, 'A': 9, 'Bb': 10, 'A#': 10, 'B': 11}
@@ -394,6 +482,25 @@ class Song:
                     self.put(bar * 8 + row, 0, m - 23, I_BASS)
                 prev = rt
                 continue
+            if self.style in ('manouche', 'pop', 'electro', 'tarantella', 'citypop'):
+                root, q = chord_at(self.bars, bar, 0)
+                rt = nearest(root, prev, 31, 45)
+                fifth = rt + 7 if rt + 7 <= 50 else rt - 5
+                inst = I_SAWBASS if self.style == 'electro' else I_BASS
+                pat = {'manouche': ((0, rt), (4, fifth)),
+                       'pop': ((0, rt), (2, rt), (4, rt), (5, rt), (6, fifth)),
+                       'electro': tuple((r_, rt if r_ % 2 == 0 else rt + 12) for r_ in range(8)),
+                       'tarantella': ((0, rt), (3, fifth), (4, rt), (7, fifth)),
+                       'citypop': ((0, rt), (2, rt + 12), (3, rt), (5, fifth), (6, rt + 12), (7, rt))}[self.style]
+                for row, m in pat:
+                    if row >= 4 and self.style in ('pop', 'citypop', 'tarantella'):
+                        r2, q2 = chord_at(self.bars, bar, 2)
+                        if r2 != root:
+                            m = nearest(r2, m, 31, 50)
+                    m = max(28, min(57, m))
+                    self.put(bar * 8 + row, 0, m - 23, inst)
+                prev = rt
+                continue
             ch = self.bars[bar % nb]
             segs = [(0, 4, ch[0])] if len(ch) == 1 else [(0, 2, ch[0]), (2, 2, ch[1])]
             for si, (beat, length, (root, q)) in enumerate(segs):
@@ -423,6 +530,19 @@ class Song:
     # ---------------- Rhodes
     def comp(self):
         r = self.rnd
+        STY = {'manouche': [[2, 6]], 'pop': [[0, 3, 6], [0, 3, 6]], 'electro': [[0], [0, 6]],
+               'tarantella': [[2, 6]], 'citypop': [[1, 3, 6], [0, 3, 5]]}
+        if self.style in STY:
+            nb = len(self.bars)
+            for bar in range(nb):
+                pat = STY[self.style][bar % len(STY[self.style])]
+                for row in pat:
+                    root, q = chord_at(self.bars, bar, row // 2)
+                    m = nearest(root, 54, 48, 59)
+                    self.put(bar * 8 + row, 2, m - 35, I_CHORD[q])
+                    if self.style in ('manouche', 'tarantella') and row + 1 < 8:
+                        self.put(bar * 8 + row + 1, 2, 255, 0)      # a short chop
+            return
         if self.style == 'ballad':
             pats = [[0], [0, 4], [0, 5]]
         elif self.style == 'bossa':
@@ -448,6 +568,18 @@ class Song:
         for bar in range(nb):
             base = bar * 8
             last = bar % 8 == 7
+            DR = {'manouche': {0: I_HAT, 2: I_BRUSH, 4: I_HAT, 6: I_BRUSH},
+                  'pop': {0: I_KICKH, 1: I_HAT, 2: I_SNARE, 3: I_HAT, 4: I_KICKH, 5: I_KICKH, 6: I_SNARE, 7: I_HAT},
+                  'electro': {0: I_KICKH, 1: I_HAT, 2: I_SNARE, 3: I_KICKH, 4: I_KICKH, 5: I_HAT, 6: I_SNARE, 7: I_HAT},
+                  'tarantella': {0: I_KICKH, 1: I_HAT, 2: I_RIM, 3: I_HAT, 4: I_KICKH, 5: I_HAT, 6: I_RIM, 7: I_HAT},
+                  'citypop': {0: I_KICKH, 1: I_HAT, 2: I_SNARE, 3: I_HAT, 4: I_HAT, 5: I_KICKH, 6: I_SNARE, 7: I_HAT}}
+            if self.style in DR:
+                seq = dict(DR[self.style])
+                if last and self.style != 'manouche':
+                    seq.update({5: I_SNARE, 6: I_SNARE, 7: I_SNARE})
+                for row, ins in seq.items():
+                    self.put(base + row, 3, DR_HI, ins)
+                continue
             if self.style == 'bossa':
                 rims = [0, 3, 6] if bar % 2 == 0 else [2, 5]
                 for row in range(8):
@@ -496,7 +628,7 @@ class Song:
         """form: string of section letters, one per 8 bars, e.g. 'AABA'.
         The same letter gets the same melody (on its own chords)."""
         r = self.rnd
-        lead = I_TRUMPET if self.lead == 'trumpet' else I_VIBES
+        lead = I_TRUMPET if self.lead == 'trumpet' else (LEADS.get(self.lead) or I_VIBES)
         cells = self.BALLAD_CELLS if self.style == 'ballad' else self.CELLS
         sections = {}
         prev = 70
@@ -553,12 +685,15 @@ class Song:
                     prev = m
                 for row, dur, m in notes:
                     self.put(row, 1, m - 47, lead)
-                    if self.lead == 'trumpet':
+                    if self.lead == 'mandolin':            # tremolo: the note again every row
+                        for k in range(1, dur):
+                            self.put(row + k, 1, m - 47, lead)
+                    if self.lead in SUSTAIN:
                         end = row + dur
                         if end < len(self.rows) and self.rows[end][1][0] == 0:
                             self.rows[end][1] = [255, 0]
                 # the trumpet stops at the end of the phrase
-                if self.lead == 'trumpet':
+                if self.lead in SUSTAIN:
                     row, dur, m = notes[-1]
                     end = min(row + max(dur - 1, 1), len(self.rows) - 1)
                     if self.rows[end][1][0] == 0:
@@ -596,16 +731,24 @@ song('SongTitle',
      'Bb^ | Bb^ | Am | D7 | Gm | C7 | F^ | C7 |'
      'F^ | Dm | Gm | C7 | Am | D7 | Gm C7 | F^ |',
      'swing', 'vibes', 8, 2, 'AABA', 1964)
-song('SongWork0',
-     'C^ | Am | Dm | G7 | C^ | A7 | Dm G7 | C^ G7 |'
-     'C^ | Am | Dm | G7 | Em | A7 | Dm G7 | C^ |', 'bossa', 'vibes', 10, 0, 'AB', 4711)
-song('SongWork1',
-     'G^ | Em | Am | D7 | Bm | E7 | Am D7 | G^ D7 |'
-     'G^ | Em | Am | D7 | C^ | Cm | Am D7 | G^ |', 'bossa', 'vibes', 11, 0, 'AB', 1830)
-song('SongWork2', 'D^ | Bm | Em | A7 | F#m | B7 | Em A7 | D^ A7 |'
-     'D^ | Bm | Em | A7 | G^ | Gm | Em A7 | D^ |', 'bossa', 'vibes', 10, 0, 'AB', 2026)
 song('SongCity', 'F^ | Bb^ | Gm C7 | F^ | Dm | Gm | C7 | F^ |', 'fast', 'trumpet', 6, 2, 'A', 101, stop=True)
-WEEK = ['SongWork0', 'SongWork1', 'SongWork2']
+# V0.4: every city its own music
+song('SongParis',          # a musette waltz feel: accordion and guitar chops, in A minor
+     'Am | Am | Dm | Dm | E7 | E7 | Am | E7 |'
+     'Am | Am | Dm | Dm | Bh E7 | Am | Bh E7 | Am |', 'manouche', 'accordion', 7, 2, 'AB', 1889)
+song('SongLondon',         # British pop: square lead, backbeat
+     'D^ | A7 | Bm | G^ | D^ | A7 | G^ | A7 |'
+     'Bm | G^ | D^ | A7 | Em | G^ | A7 | D^ |', 'pop', 'square', 6, 0, 'AB', 1966)
+song('SongBerlin',         # electro: saw synth, sequenced bass
+     'Em | Em | C^ | D^ | Em | Em | C^ | Bm |'
+     'Am | Am | Em | Em | C^ | D^ | Bm | Em |', 'electro', 'saw', 6, 0, 'AB', 1989)
+song('SongRome',           # a tarantella: mandolin tremolo, in D minor
+     'Dm | Dm | A7 | A7 | A7 | A7 | Dm | Dm |'
+     'Gm | Gm | Dm | Dm | A7 | A7 | Dm | Dm |', 'tarantella', 'mandolin', 5, 0, 'AB', 1960)
+song('SongTokyo',          # city pop: synth brass, funky bass
+     'Bb^ | A7 | Dm | Cm F7 | Bb^ | A7 | Dm | Gm C7 |'
+     'Bb^ | A7 | Dm | Cm F7 | Gm | A7 | Dm | Dm |', 'citypop', 'brass', 6, 0, 'AB', 1983)
+WEEK = ['SongParis', 'SongLondon', 'SongBerlin', 'SongRome', 'SongTokyo']
 
 # ======================================================== sound effects
 SFX_PER = 322
@@ -773,7 +916,50 @@ sfx('TOOT', th, vol=22, per=P_SIREN)
 t = T(0.06)
 t = T(0.09)
 sfx('COIN', bell(1760, 0.09, 0.03, ((1, 1), (3.0, .15))) * np.minimum(1, t / 0.002), vol=11)
-KEEP = ('SELECT', 'TICK', 'BUZZ', 'BUY', 'PICKUP', 'WHOOSH', 'COUNT', 'CHIME', 'TOOT', 'COIN', 'FANFARE')
+# ---- V0.4: the sounds of the station (low rates: little chip memory)
+# the crowd: many voices far away, a murmur
+t = TT(1.6, FS_LOW)
+mur = np.zeros(len(t))
+for k in range(14):                       # voices: formant noise bursts that come and go
+    f0 = rng.uniform(300, 900)
+    v = bpf(nz(1.6, FS_LOW), f0, f0 * 1.6, FS_LOW)
+    amp = np.clip(np.sin(2 * np.pi * (t * rng.uniform(1.5, 4) + rng.random())), 0, 1) ** 2
+    mur += v * amp
+mur = lpf(mur, 1600, FS_LOW) + 0.3 * lpf(nz(1.6, FS_LOW), 300, FS_LOW)
+mur *= np.minimum(1, t / 0.25) * np.minimum(1, (1.6 - t) / 0.25)
+sfx('MURMUR', mur, vol=12, per=P_LOW)
+# the announcement: bing-bang-bong, then a voice through the speakers
+t = TT(0.3, FS_LOW)
+def pabell(f):
+    tt = TT(0.55, FS_LOW)
+    return (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt / 0.22)
+bells = np.concatenate([pabell(523), pabell(659)[:int(FS_LOW * 0.3)], pabell(784)])
+tv = TT(1.3, FS_LOW)
+syl = (np.sin(2 * np.pi * 6.5 * tv + 1) > -0.2).astype(float)          # syllables
+pitch = 140 + 25 * np.sin(2 * np.pi * 0.8 * tv)
+glott = signal.sawtooth(2 * np.pi * np.cumsum(pitch) / FS_LOW)
+voice = bpf(glott, 500, 2400, FS_LOW) * syl * np.minimum(1, tv / 0.05) * np.minimum(1, (1.3 - tv) / 0.1)
+voice = np.tanh(voice * 2.5) * 0.6                                     # the tannoy
+sfx('PA', np.concatenate([bells * 0.9, np.zeros(int(FS_LOW * 0.15)), voice]), vol=20, per=P_LOW)
+# brakes: a squeal and the hiss of the air
+t = TT(1.0, FS_SIREN)
+sq = np.sin(2 * np.pi * np.cumsum(2200 - 500 * t + 40 * np.sin(2 * np.pi * 7 * t)) / FS_SIREN) * np.exp(-t / 0.5) * 0.5
+hiss = bpf(nz(1.0, FS_SIREN), 1500, 3500, FS_SIREN) * np.clip((t - 0.55) * 4, 0, 1) * np.exp(-(t - 0.55).clip(0) / 0.2)
+br = (sq + hiss * 0.8) * np.minimum(1, t / 0.08)
+sfx('BRAKE', br, vol=18, per=P_SIREN)
+# the doors close: beep beep beep
+t = TT(0.11, FS_SIREN)
+beep = np.sign(np.sin(2 * np.pi * 1200 * t)) * 0.4 * np.minimum(1, t / 0.005) * np.minimum(1, (0.11 - t) / 0.01)
+gap = np.zeros(int(FS_SIREN * 0.07))
+sfx('DOORS', lpf(np.concatenate([beep, gap, beep, gap, beep]), 3000, FS_SIREN), vol=16, per=P_SIREN)
+# the guard's whistle
+t = TT(0.5, FS_SIREN)
+wh = np.sin(2 * np.pi * np.cumsum(2900 + 120 * np.sign(np.sin(2 * np.pi * 28 * t))) / FS_SIREN) * 0.6
+wh += bpf(nz(0.5, FS_SIREN), 2500, 3400, FS_SIREN) * 0.25
+wh *= np.minimum(1, t / 0.02) * np.minimum(1, (0.5 - t) / 0.05)
+sfx('WHISTLE', wh, vol=16, per=P_SIREN)
+KEEP = ('SELECT', 'TICK', 'BUZZ', 'BUY', 'PICKUP', 'WHOOSH', 'COUNT', 'CHIME', 'TOOT', 'COIN', 'FANFARE',
+        'MURMUR', 'PA', 'BRAKE', 'DOORS', 'WHISTLE')
 SFX[:] = [x for x in SFX if x[0] in KEEP]
 SFX_NAMES = [s[0] for s in SFX]
 
