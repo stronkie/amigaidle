@@ -1,0 +1,4 @@
+build/
+tools/print/*.html
+tools/print/box*.pdf
+__pycache__/
