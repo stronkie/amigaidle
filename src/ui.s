@@ -149,7 +149,10 @@ DrawButton:
 	move.l	a0,a1
 	movem.w	(a1),d0-d3
 	lea	BtnColsN,a0			; body, light, dark, text
-	btst	#1,BT_FLAGS+1(a1)
+	btst	#3,BT_FLAGS+1(a1)		; V0.3: purple = something to buy
+	beq.s	.npu
+	lea	BtnColsP,a0
+.npu:	btst	#1,BT_FLAGS+1(a1)
 	beq.s	.nl
 	lea	BtnColsL,a0
 .nl:	btst	#0,BT_FLAGS+1(a1)
@@ -247,6 +250,7 @@ BtnColsN:	dc.b	C_BLUE,C_LBLUE,C_DBLUE,C_WHITE
 BtnColsL:	dc.b	C_GREEN,C_LIME,C_DGREEN,C_WHITE
 BtnColsD:	dc.b	C_GREY,C_LGREY,C_MGREY,C_MGREY
 BtnColsF:	dc.b	C_CYAN,C_PBLUE,C_BLUE,C_WHITE
+BtnColsP:	dc.b	C_PURPLE,C_PINK,C_NAVY,C_WHITE
 	section	code,code
 
 ; UiTick: a pressed button comes back up after a few frames (no waiting)
@@ -595,7 +599,7 @@ MsgBox:
 	sub.w	#24,d1
 	move.w	d1,BT_Y(a0)
 	bsr	DrawButtons
-	bsr	FlushInput
+	bsr	WaitCalm			; V0.3: no click / key left over
 .w:	bsr	Frame
 	bsr	PollInput
 	cmp.w	#KEY_ESC,Key
@@ -673,4 +677,21 @@ DrawBar:
 	divu	#100,d2
 	bsr	FillRect
 .x:	movem.l	(sp)+,d0-d5
+	rts
+
+; WaitCalm: (V0.3) before a message box takes input: half a second, and
+; the mouse buttons / fire let go, then nothing that came before counts
+WaitCalm:
+	movem.l	d0-d1,-(sp)
+	moveq	#25,d1
+.l:	bsr	Frame
+	tst.w	Buttons
+	beq.s	.up
+	moveq	#10,d1				; still held: wait on
+.up:	dbf	d1,.l
+	bsr	FlushInput
+	bsr	PollInput
+	clr.w	Click
+	move.w	#-1,Key
+	movem.l	(sp)+,d0-d1
 	rts

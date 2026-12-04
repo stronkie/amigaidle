@@ -1,4 +1,4 @@
-STRONKIE STATION TYCOON  V0.2
+STRONKIE STATION TYCOON  V0.3
 =============================
 Created By Mark Stronks, Stronkie Soft  (c) 2026
 
@@ -55,6 +55,9 @@ DEVELOPER MODE
   F9 one hour of income.
 
 CHANGELOG
+  V0.3 (04.12.2026) - no more black screen while saving, message
+  boxes wait for OK, a welcome box when you travel to a city, purple
+  tabs / UPGRADE button when you can buy an upgrade.
   V0.2 (04.12.2026) - the big overhaul: smooth (double buffered
   station, no stutter on clicks), new pixel-art stations for every
   city, new trains, people, font and title, calmer music and softer

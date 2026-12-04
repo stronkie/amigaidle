@@ -46,6 +46,12 @@ PlayGame:
 	beq.s	.nb
 	bsr	TopButtons
 .nb:	bsr	CardTick			; one card a frame: can it be bought?
+	addq.w	#1,AvailTick
+	cmp.w	#10,AvailTick
+	blo.s	.na
+	clr.w	AvailTick
+	bsr	CheckAvail			; purple tabs / UPGRADE button
+.na:
 	tst.w	PanelDirty
 	beq.s	.nq
 	bsr	DrawCards
@@ -214,7 +220,12 @@ AutoSave:
 	add.w	d0,d0
 	lea	AutoFrames,a0
 	move.w	(a0,d0.w),d0
-	cmp.w	AutoTimer,d0
+	tst.w	WHDMode				; V0.3: under WHDLoad a save swaps to
+	beq.s	.nw				; the OS (a black screen): every 5
+	cmp.w	#FPS*300,d0			; minutes at most (and on quitting)
+	bhs.s	.nw
+	move.w	#FPS*300,d0
+.nw:	cmp.w	AutoTimer,d0
 	bhi.s	.x
 	clr.w	AutoTimer
 	bsr	SaveGame
@@ -789,8 +800,34 @@ RoutesMenu:
 	bsr	FullRedraw
 	bsr	FadeIn
 	bsr	CityMusic
+	bsr	ArriveMsg			; V0.3: click OK to start
 	rts
 .x:	rts
+
+; ArriveMsg: (V0.3) "WELCOME TO LONDON" - waits for OK
+ArriveMsg:
+	movem.l	d0-d1/a0-a1,-(sp)
+	lea	MileBuf,a0
+	lea	TxtArrive1,a1
+.c1:	move.b	(a1)+,(a0)+
+	bne.s	.c1
+	subq.l	#1,a0
+	move.w	City,d0
+	lsl.w	#2,d0
+	lea	CityNames,a1
+	move.l	(a1,d0.w),a1
+.c2:	move.b	(a1)+,(a0)+
+	bne.s	.c2
+	subq.l	#1,a0
+	lea	TxtArrive2,a1
+.c3:	move.b	(a1)+,(a0)+
+	bne.s	.c3
+	lea	TxtArriveT,a0
+	lea	MileBuf,a1
+	bsr	MsgBox
+	bsr	FullRedraw
+	movem.l	(sp)+,d0-d1/a0-a1
+	rts
 
 ;---------------------------------------------------------------------
 ; The Ravenmoor line: start again from Paris with Ravenmoor tickets -
@@ -905,10 +942,12 @@ RavenOpen:
 	bsr	FullRedraw
 	bsr	FadeIn
 	bsr	CityMusic
-	lea	TxtRavenDone,a0
-	bsr	ShowToast
 	moveq	#SFX_FANFARE,d0
 	bsr	PlaySfx
+	lea	TxtRavenT,a0			; V0.3: a message to click away
+	lea	TxtRavenMsg,a1
+	bsr	MsgBox
+	bsr	FullRedraw
 	moveq	#1,d0
 	bra.s	.x
 .no:	moveq	#0,d0

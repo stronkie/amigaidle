@@ -1501,7 +1501,7 @@ StronkieBoards:
 ; ShowToast: a0 = a message shown on the station for 3 seconds
 ShowToast:
 	move.l	a0,ToastText
-	move.w	#FPS*3,ToastTimer
+	move.w	#FPS*5,ToastTimer		; (V0.3: 5 seconds to read it)
 	rts
 
 ; CoinSfx: the coin sound, not more than 6 times a second

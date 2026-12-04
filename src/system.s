@@ -793,6 +793,7 @@ OSOn:
 	move.l	54(a0),OldSHF			; gb_SHFlist
 	move.l	#CopList,50(a0)
 	move.l	#CopList,54(a0)
+	move.l	#CopList,COP1LC(a5)		; V0.3: our screen stays on
 	bsr	CiaReplay
 	move.w	#$7fff,INTREQ(a5)
 	move.w	OldInt,d0
@@ -800,7 +801,11 @@ OSOn:
 	move.w	d0,INTENA(a5)
 	move.w	OldDma,d0			; the DMA the OS had: disk AND blitter
 	and.w	#$07f0,d0			; (Kickstart 1.3's trackdisk decodes the
-	or.w	#$8210,d0			; MFM with the blitter: without blitter
+	or.w	#$83b0,d0			; MFM with the blitter: without blitter
+						; V0.3: and always our screen (copper,
+						; bitplanes, sprites): a loader that
+						; had the display off made it go black
+						; while the disk worked
 	move.w	d0,DMACON(a5)			; DMA a save or load hangs for ever)
 	move.l	ExecBase,a6
 	jsr	-138(a6)			; Permit

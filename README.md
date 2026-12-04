@@ -8,7 +8,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.2 – the big overhaul (smooth, new graphics, new sound, the Stronkie universe) – released on itch (2 euro).** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.3 (fixes). V0.2 – the big overhaul – is on itch (2 euro); V0.3 goes up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
@@ -37,8 +37,8 @@ Amiga 500, 68000 (7 MHz), Kickstart / Workbench 3.1, 1 MB chip memory (8372A Agn
 
 | File | What |
 |---|---|
-| `StronkieStationTycoon_V0.2.adf` | the game (packed, Stronkie Soft boot intro) |
-| `StronkieStationTycoon_V0.2_Demo.adf` | the free demo |
+| `StronkieStationTycoon_V0.3.adf` | the game (packed, Stronkie Soft boot intro) |
+| `StronkieStationTycoon_V0.3_Demo.adf` | the free demo |
 | `itch/…_harddrive.zip`, `itch/…_WHDLoad.zip` | hard drive and WHDLoad versions (game and demo) |
 | `print/` | manual (A5), fold-up box (A3) and disk labels (A4) |
 | `src/` | 68000 source (vasm), `tools/` generators and build script |
@@ -61,6 +61,10 @@ Mouse for everything (or a joystick in port 2: it moves the pointer, fire = clic
 CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 +100 gems, F8 open all cities, F9 one hour of income.
 
 ## Changelog
+
+### Since the last itch release (for the next Sunday release)
+
+- **V0.3 (04.12.2026)** – fixes: the screen no longer goes black while the game saves (the display stays on during disk access; under WHDLoad it autosaves every 5 minutes at most, a WHDLoad save swaps to the OS); every message box waits for a fresh click on OK (no left-over click or key closes it), a station picture can no longer cover a message; a "Welcome to your station in ..." box when you travel to a city and a box when the Ravenmoor line opens; station messages stay 5 seconds; tabs and the UPGRADE button turn purple when there is an upgrade you can buy.
 
 ### On itch
 

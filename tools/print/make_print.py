@@ -9,7 +9,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 NAME = 'StronkieStationTycoon'
-VER = 'V0.2'
+VER = 'V0.3'
 OUTD = os.path.join(ROOT, 'print')
 os.makedirs(OUTD, exist_ok=True)
 SKY = HexColor('#cceeff'); PANEL = HexColor('#99ccee'); DBLUE = HexColor('#1188bb')

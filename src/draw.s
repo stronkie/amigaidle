@@ -173,8 +173,7 @@ DrawStation:
 	bsr	DrawTextCS
 	lea	TabBtns,a0
 	bsr	DrawButtons
-	lea	NavBtns,a0
-	bsr	DrawButtons
+	bsr	DrawNav
 	; the city on the departures board
 	move.l	#MapBg,DrawTarget
 	move.w	City,d0
@@ -1067,21 +1066,27 @@ FlipMap:
 	eor.w	#1,BackIdx
 	rts
 
-; MapOff: a full screen picture over the station (menus): the front map
-; into Screen and the split off
+; MapOff: a full screen picture over the station (menus, messages): the
+; last finished map into Screen and the split off.  V0.3: a flip still
+; waiting for the vertical blank is cancelled first (it could show the
+; station over a message box)
 MapOff:
 	movem.l	d0-d1/a0-a1,-(sp)
+	clr.w	ShowPending
 	tst.w	ShowMap
-	beq.s	.x
+	beq.s	.v
 	clr.w	ShowMap
 	addq.w	#1,ScreenGen
-	move.l	MapShown,a0
+	move.l	MapFront,a0
 	lea	Screen,a1
 	cmp.l	a0,a1
-	beq.s	.x
+	beq.s	.v
 	moveq	#MAPY,d0
 	move.w	#MAPB,d1
 	bsr	BlitLines
+.v:	lea	Screen,a1
+	cmp.l	MapShown,a1
+	beq.s	.x
 	bsr	WaitVBL
 	lea	Screen,a0
 	bsr	SetMapView
@@ -1267,7 +1272,10 @@ DrawCards:
 	lea	TabBtns,a0
 	moveq	#0,d0
 .tb:	moveq	#0,d1
-	cmp.w	Tab,d0
+	btst	d0,AvailMask+1
+	beq.s	.ta
+	moveq	#8,d1				; purple: something to buy there
+.ta:	cmp.w	Tab,d0
 	bne.s	.tl
 	moveq	#2,d1
 .tl:	bsr	SetBtnFlag
@@ -1702,4 +1710,65 @@ StatStr:
 	move.l	a0,a1
 .x:	move.l	a1,d0				; (a1 comes back)
 	movem.l	(sp)+,d0-d4/a0
+	rts
+
+;---------------------------------------------------------------------
+; V0.3: CheckAvail - which tabs have an upgrade you can buy now (bits
+; 0-2 of AvailMask, bit 3: any).  When it changes, the tabs and the
+; UPGRADE button turn purple / back.
+;---------------------------------------------------------------------
+CheckAvail:
+	movem.l	d0-d7/a0-a2,-(sp)
+	moveq	#0,d7				; the mask
+	lea	TabUpg,a2
+	moveq	#0,d6				; slot 0..8
+.l:	move.b	(a2,d6.w),d0
+	ext.w	d0
+	bmi.s	.n
+	move.w	d0,d5
+	bsr	MaxLevel			; -> d1
+	move.w	d5,d0
+	bsr	GetLevel
+	cmp.w	d1,d0
+	bhs.s	.n				; at the top
+	lea	CoinsTmp,a1
+	bsr	CurCoins
+	lea	CostCache,a1
+	move.w	d5,d0
+	lsl.w	#3,d0
+	add.w	d0,a1
+	lea	CoinsTmp,a0
+	bsr	B_Cmp				; coins ? price
+	blt.s	.n
+	moveq	#0,d0
+	move.w	d6,d0
+	divu	#3,d0				; the tab
+	bset	d0,d7
+	bset	#3,d7
+.n:	addq.w	#1,d6
+	cmp.w	#9,d6
+	bne.s	.l
+	cmp.w	AvailMask,d7
+	beq.s	.x
+	move.w	d7,AvailMask
+	tst.w	ShowMap				; (menus redraw it themselves)
+	beq.s	.x
+	bsr	DrawNav
+	move.w	#1,PanelDirty
+.x:	movem.l	(sp)+,d0-d7/a0-a2
+	rts
+
+; DrawNav: the bottom bar, UPGRADE purple when something can be bought
+DrawNav:
+	movem.l	d0-d1/a0,-(sp)
+	bsr	ToScreen
+	lea	NavBtns,a0
+	moveq	#3,d0
+	moveq	#0,d1
+	btst	#3,AvailMask+1
+	beq.s	.f
+	moveq	#8,d1
+.f:	bsr	SetBtnFlag
+	bsr	DrawButtons
+	movem.l	(sp)+,d0-d1/a0
 	rts

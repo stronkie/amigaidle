@@ -256,6 +256,13 @@ TxtRavenAsk:	dc.b	'Open the line to Ravenmoor, Stronkie''s',10
 		dc.b	'every Ravenmoor ticket gives +10 %',10
 		dc.b	'income for good. Gems and tasks stay.',0
 TxtRavenDone:	dc.b	'THE RAVENMOOR LINE IS OPEN!',0
+TxtRavenMsg:	dc.b	'The Ravenmoor line is open! Your new',10
+		dc.b	'tickets give more income for good.',10
+		dc.b	'Build up Paris again - faster now.',0
+TxtArriveT:	dc.b	'ALL ABOARD!',0
+TxtArrive1:	dc.b	'Welcome to your station in ',0
+TxtArrive2:	dc.b	'!',10,'Everything here pays much more.',10
+		dc.b	'Click OK to open the station.',0
 TxtHGate:	dc.b	'GATES 8% FASTER',0
 TxtHTicket:	dc.b	'TICKETS 8% FASTER',0
 TxtHSpawn:	dc.b	'MORE PASSENGERS',0
@@ -373,9 +380,9 @@ TxtCredit:	dc.b	'CREATED BY MARK STRONKS, STRONKIE SOFT',0
 TxtCopyright:	dc.b	'(C) 2026 STRONKIE SOFT',0
 TxtFreeDemo:	dc.b	'FREE DEMO',0
 	ifne	DEMO
-TxtVersion:	dc.b	'DEMO V0.2',0
+TxtVersion:	dc.b	'DEMO V0.3',0
 	else
-TxtVersion:	dc.b	'V0.2',0
+TxtVersion:	dc.b	'V0.3',0
 	endc
 TxtCredits:	dc.b	1,C_DBLUE,'STRONKIE STATION TYCOON',10,10
 		dc.b	1,C_NAVY,'CREATED BY MARK STRONKS,',10

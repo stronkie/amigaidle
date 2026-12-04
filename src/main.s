@@ -165,6 +165,8 @@ StronkieOn:	ds.w	1
 BagKind:	ds.w	1
 BagDX:		ds.w	1
 CoinCool:	ds.w	1
+AvailMask:	ds.w	1
+AvailTick:	ds.w	1
 PopCool:	ds.w	1
 ToastOn:	ds.w	1
 WarnX:		ds.w	1
@@ -223,7 +225,7 @@ TDPort:		ds.b	34
 TDReq:		ds.b	48
 PathBuf:	ds.b	80
 NumTmp:		ds.b	16
-MileBuf:	ds.b	48
+MileBuf:	ds.b	128
 GoalBuf:	ds.b	48
 CardLast:	ds.w	3
 CardTickN:	ds.w	1
