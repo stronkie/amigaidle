@@ -8,7 +8,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.2 – the big overhaul (smooth, new graphics, new sound, the Stronkie universe). V0.1 is on itch (2 euro); V0.2 goes up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.2 – the big overhaul (smooth, new graphics, new sound, the Stronkie universe) – released on itch (2 euro).** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
@@ -62,7 +62,11 @@ CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 
 
 ## Changelog
 
-### Since the last itch release (for the next Sunday release)
+### On itch
+
+- **V0.2 (04.12.2026)** – published on itch (full game 2 euro + free demo V0.2, print kit), devlog and Discord changelog; V0.1 files hidden.
+
+### V0.2 details
 
 - **V0.2 (04.12.2026)** – the big overhaul:
   - **Smooth**: no more stutter when clicking. The station is double buffered (copper split: the top bar and the panel stay on their own screen), people are drawn as masked sprites, only what moved is redrawn, the game time follows the 50 Hz clock (2x speed included), a button press no longer waits 3 frames, a buy updates only its own card and its own price (no full price recalculation), cards are checked one at a time.
@@ -72,8 +76,6 @@ CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 
   - **More to do**: bottleneck warning ("SLOW: TICKETS / GATES / TRAINS" and a red !), a goal line every 40 s, daily goal (5 gems), tasks show as achievements (x/30 done), LV pop-ups and fanfares at every 10th level, more people in the hall as the spawn rate grows, coffee steam, trains slow down into the station.
   - **Balance**: faster start (ticket desk 2.2 s instead of 3 s, the first train after 1 s, more desks cheaper: 2000 coins, x4).
   - Joystick in port 2 moves the pointer; WHDLoad BaseMem raised for the new graphics.
-
-### On itch
 
 - **V0.1 (04.12.2026)** – released, full game 2 euro (ADF, hard drive, WHDLoad); free demo, manual, box and labels.
 - **V0.1 (04.12.2026) details** – first version: the Paris station with desks, gates, bridge, platform and two trains; passengers state machine; 8 upgrades with 1.15^level prices and BUY x1/x10/MAX; income per minute; coin bags; crew; shop; 30 tasks with gems; 2x speed / 2x income; 5 cities (London at 500M); saving (autosave setting) and money while away (50 %, max 2 h); music and sound effects; developer mode; Stronkie Soft boot intro; free demo; hard drive and WHDLoad versions; print kit.
