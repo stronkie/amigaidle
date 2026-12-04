@@ -136,10 +136,32 @@ LevelPtr:
 ; GetLevel: d0 = upgrade -> d0 = its level in the current city
 GetLevel:
 	move.l	a0,-(sp)
+	bsr	LevelAddr
+	move.w	(a0),d0
+	move.l	(sp)+,a0
+	rts
+
+; LevelAddr: d0 = upgrade -> a0 = where its level is (V0.4: 8-11 are
+; in ExtLevels)
+LevelAddr:
+	move.l	d0,-(sp)
+	cmp.w	#NUPG,d0
+	bhs.s	.ext
 	bsr	LevelPtr
 	add.w	d0,d0
-	move.w	(a0,d0.w),d0
-	move.l	(sp)+,a0
+	add.w	d0,a0
+	move.l	(sp)+,d0
+	rts
+.ext:	sub.w	#NUPG,d0
+	add.w	d0,d0
+	move.l	d0,-(sp)
+	move.w	City,d0
+	lsl.w	#3,d0				; 4 words per city
+	lea	ExtLevels,a0
+	add.w	d0,a0
+	move.l	(sp)+,d0
+	add.w	d0,a0
+	move.l	(sp)+,d0
 	rts
 
 ; CityMult -> d0.l the price / value multiplier of the current city
@@ -239,12 +261,32 @@ RecalcStats:
 	lea	PassValue,a0
 	bsr	RevValue
 	bsr	Boosts
-	; the coffee machine: coins a second
+	; V0.4: decoration and signs: +5 % fares a level
+	moveq	#U_DECOR,d0
+	bsr	GetLevel
+	move.w	d0,d3
+	moveq	#U_SIGNS,d0
+	bsr	GetLevel
+	add.w	d0,d3
+	beq.s	.nd2
+	mulu	#5,d3
+	add.w	#100,d3
+	move.w	d3,d0
+	lea	PassValue,a0
+	bsr	B_Pct
+.nd2:	; the coffee machine (and V0.4: the kiosks): coins a second
 	moveq	#U_COFFEE,d0
 	bsr	GetLevel
 	lea	CoffeeVal,a0
 	bsr	CoffeeValue
-	tst.w	d0
+	moveq	#U_KIOSK,d0
+	bsr	GetLevel
+	lea	KioskTmp,a0
+	bsr	KioskValue
+	lea	CoffeeVal,a0
+	lea	KioskTmp,a1
+	bsr	B_Add
+	bsr	B_IsZero
 	beq.s	.x
 	bsr	Boosts
 .x:	movem.l	(sp)+,d0-d3/a0-a1
@@ -284,6 +326,20 @@ CoffeeValue:
 	bsr	B_Shl
 	movem.l	(sp)+,d0-d2
 	rts
+
+; KioskValue: d0 = kiosk level -> (a0) = coins a second (0 / 40 / 120 /
+; 300 x city)
+KioskValue:
+	movem.l	d0-d1,-(sp)
+	add.w	d0,d0
+	move.w	.pay(pc,d0.w),d1
+	bsr	CityMultL
+	bsr	B_Set
+	move.w	d1,d0
+	bsr	B_MulW
+	movem.l	(sp)+,d0-d1
+	rts
+.pay:	dc.w	0,40,120,300,300
 
 ; Boosts: (a0) x the station master (x1.5), the golden ticket (x2) and
 ; the income boost (x2)
@@ -379,7 +435,7 @@ CalcCosts:
 	move.w	d2,d0
 	bsr	CostOf
 	addq.w	#1,d2
-	cmp.w	#NUPG,d2
+	cmp.w	#NUPGX,d2
 	bne.s	.l
 	movem.l	(sp)+,d0-d2/a0
 	rts
@@ -477,10 +533,9 @@ BuyUpgrade:
 	bsr	CoinsPtr
 	lea	BuySum,a1
 	bsr	B_Sub
-	bsr	LevelPtr
 	move.w	d3,d0
-	add.w	d0,d0
-	add.w	d1,(a0,d0.w)
+	bsr	LevelAddr
+	add.w	d1,(a0)
 	move.w	d1,-(sp)
 	lea	CostCache,a0			; the next price: BuyCount left it in
 	move.w	d3,d0				; BuyTmp (no full CalcCosts: smooth)
@@ -506,7 +561,10 @@ BuyUpgrade:
 	cmp.w	d0,d2
 	beq.s	.nsp
 	move.w	#2,StationDirty
-.nsp:	cmp.w	#U_DESKS,d3			; a new desk: the station changes
+.nsp:	cmp.w	#U_LINE,d3			; V0.4: things you can see
+	blo.s	.nex
+	move.w	#2,StationDirty
+.nex:	cmp.w	#U_DESKS,d3			; a new desk: the station changes
 	beq.s	.st
 	cmp.w	#U_COFFEE,d3
 	bne.s	.ns
@@ -933,7 +991,15 @@ TrainsStep:
 	rts
 .tab:	dc.w	TrAway-.tab,TrArrive-.tab,TrBoard-.tab,TrLeave-.tab
 
-TrAway:	subq.w	#1,TR_TIMER(a2)
+TrAway:	tst.w	d7				; V0.4: platform 2 needs the second line
+	beq.s	.l1
+	moveq	#U_LINE,d0
+	bsr	GetLevel
+	tst.w	d0
+	bne.s	.l1
+	move.w	#FPS*2,TR_TIMER(a2)		; (comes 2 s after it is bought)
+	rts
+.l1:	subq.w	#1,TR_TIMER(a2)
 	bgt.s	.x
 	; a new train: as many seats as the station has now
 	move.w	Seats,d0

@@ -305,7 +305,7 @@ HandleInput:
 	bsr	HitButtons
 	tst.w	d0
 	bmi.s	.ntb
-	cmp.w	#3,d0
+	cmp.w	#4,d0
 	beq.s	.bm
 	move.w	d0,Tab
 	move.w	#1,PanelDirty
@@ -345,7 +345,7 @@ HandleInput:
 	bra.s	.redraw
 .n1:	cmp.w	#1,d0
 	bne.s	.n2
-	bsr	RoutesMenu
+	bsr	WorldMenu			; V0.4: the world map
 	bra.s	.redraw
 .n2:	cmp.w	#2,d0
 	beq.s	.none				; HOME: we are here
@@ -927,6 +927,10 @@ RavenOpen:
 	move.w	#NCITY*NUPG+NCITY-1,d0		; the levels and the crew
 .lv:	clr.w	(a0)+
 	dbf	d0,.lv
+	lea	ExtLevels,a0			; V0.4: lines and shops too
+	moveq	#NCITY*4-1,d0
+.ex:	clr.w	(a0)+
+	dbf	d0,.ex
 	lea	Buckets,a0
 	moveq	#2*12-1,d0
 .bk:	clr.l	(a0)+
@@ -936,6 +940,8 @@ RavenOpen:
 	clr.w	NewCity
 	bsr	SaveGame
 	bsr	FadeOut
+	moveq	#NCITY,d0			; V0.4: the journey to Ravenmoor
+	bsr	Travel
 	bsr	SetupCity
 	clr.w	FadeLevel
 	bsr	WritePalette

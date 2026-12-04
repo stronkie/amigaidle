@@ -245,7 +245,7 @@ ForgetMoving:
 ; Patches: the open desks, the coffee bar when bought, the city poster
 ; (from the sprite sheet into MapBg; colour 0 in the sheet is see-through)
 Patches:
-	movem.l	d0-d7/a0-a1,-(sp)
+	movem.l	d0-d7/a0-a2,-(sp)
 	lea	SheetBuf,a0
 	lea	MapBg,a1
 	moveq	#0,d7
@@ -282,7 +282,33 @@ Patches:
 	moveq	#16,d3
 	moveq	#25,d4
 	bsr	CopyRectXY
-	; people sitting and standing around: more when more come
+	; V0.4: the things bought in SHOPS, and the barrier over track 2
+	moveq	#U_LINE,d0
+	bsr	GetLevel
+	tst.w	d0
+	bne.s	.nbar
+	moveq	#0,d0
+	bsr	ShopPatch
+.nbar:	moveq	#U_KIOSK,d0
+	moveq	#1,d6				; patches 1..
+	bsr	.items
+	moveq	#U_DECOR,d0
+	moveq	#4,d6
+	bsr	.items
+	moveq	#U_SIGNS,d0
+	moveq	#9,d6
+	bsr	.items
+	bra.s	.crowd
+.items:	bsr	GetLevel
+	move.w	d0,d7
+	beq.s	.ix
+	subq.w	#1,d7
+.il:	move.w	d6,d0
+	bsr	ShopPatch
+	addq.w	#1,d6
+	dbf	d7,.il
+.ix:	rts
+.crowd:	; people sitting and standing around: more when more come
 	moveq	#U_SPAWN,d0
 	bsr	GetLevel
 	ext.l	d0
@@ -303,7 +329,20 @@ Patches:
 	bsr	SprDraw
 	subq.w	#1,d7
 	bne.s	.cr
-.crx:	movem.l	(sp)+,d0-d7/a0-a1
+.crx:	movem.l	(sp)+,d0-d7/a0-a2
+	rts
+
+; ShopPatch: d0 = item of ShopPatches -> into MapBg (see-through)
+ShopPatch:
+	movem.l	d0-d4/a0-a2,-(sp)
+	lea	ShopPatches,a2
+	mulu	#10,d0
+	add.w	d0,a2
+	movem.w	(a2),d0-d4			; x, sheet y, w, h, station y
+	lea	SheetBuf,a0
+	lea	MapBg,a1
+	bsr	CopyMasked
+	movem.l	(sp)+,d0-d4/a0-a2
 	rts
 
 ; CopyMasked: like CopyRectXY, but colour 0 of the source is see-through
@@ -1280,9 +1319,9 @@ DrawCards:
 	moveq	#2,d1
 .tl:	bsr	SetBtnFlag
 	addq.w	#1,d0
-	cmp.w	#3,d0
+	cmp.w	#4,d0
 	bne.s	.tb
-	moveq	#3,d0				; the buy mode
+	moveq	#4,d0				; the buy mode
 	move.w	BuyMode,d1
 	lsl.w	#2,d1
 	lea	BuyTexts,a1
@@ -1326,7 +1365,7 @@ DrawCard:
 	; the icon
 	move.w	d6,d0
 	bpl.s	.ic
-	moveq	#8,d0				; (the next city: a pin)
+	moveq	#12,d0				; (the next city: a pin)
 .ic:	lsl.w	#2,d0
 	lea	IconTab,a0
 	move.l	(a0,d0.w),a0
@@ -1662,16 +1701,36 @@ StatStr:
 	mulu	#3,d3
 	lsr.w	#2,d3
 .t3:	move.w	d3,d0
-	bra.s	.time
+	bra	.time
 .n4:	cmp.w	#U_SEATS,d4
 	bne.s	.n5
 	mulu	#3,d0
 	add.w	#12,d0
 	bra.s	.num
 .n5:	cmp.w	#U_DESKS,d4
-	bne.s	.n6
-	addq.w	#1,d0
+	beq.s	.n5a
+	cmp.w	#U_LINE,d4			; V0.4: lines 1 / 2
+	bne.s	.n5b
+.n5a:	addq.w	#1,d0
 	bra.s	.num
+.n5b:	cmp.w	#U_DECOR,d4			; decoration, signs: +5 % a level
+	beq.s	.pct
+	cmp.w	#U_SIGNS,d4
+	beq.s	.pct
+	cmp.w	#U_KIOSK,d4
+	bne.s	.n6
+	lea	StatTmp,a0
+	bsr	KioskValue
+	bra.s	.big
+.pct:	mulu	#5,d0
+	ext.l	d0
+	move.l	a1,a0
+	move.b	#'+',(a0)+
+	bsr	FmtNum
+	move.b	#'%',(a0)+
+	clr.b	(a0)
+	move.l	a0,a1
+	bra.s	.x
 .n6:	lea	StatTmp,a0
 	cmp.w	#U_REVENUE,d4
 	bne.s	.n7
@@ -1744,9 +1803,9 @@ CheckAvail:
 	move.w	d6,d0
 	divu	#3,d0				; the tab
 	bset	d0,d7
-	bset	#3,d7
+	bset	#4,d7
 .n:	addq.w	#1,d6
-	cmp.w	#9,d6
+	cmp.w	#12,d6
 	bne.s	.l
 	cmp.w	AvailMask,d7
 	beq.s	.x
@@ -1765,7 +1824,7 @@ DrawNav:
 	lea	NavBtns,a0
 	moveq	#3,d0
 	moveq	#0,d1
-	btst	#3,AvailMask+1
+	btst	#4,AvailMask+1
 	beq.s	.f
 	moveq	#8,d1
 .f:	bsr	SetBtnFlag

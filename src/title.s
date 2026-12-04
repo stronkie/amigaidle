@@ -106,6 +106,7 @@ NewGame:
 .c:	clr.w	(a0)+
 	dbf	d0,.c
 	move.l	#SAVEMAGIC,Magic
+	move.w	#1,StateVer			; V0.4: one line at the start
 	move.w	#1,CitiesOpen
 	move.l	#10,Gems
 	clr.w	City

@@ -178,7 +178,8 @@ TAILH		equ	4
 ; ---------------- game sizes ----------------
 MAXP		equ	40			; passengers on screen
 NCITY		equ	5
-NUPG		equ	8			; upgrades per city
+NUPG		equ	8			; upgrades per city (in Levels)
+NUPGX		equ	12			; V0.4: + line 2, kiosk, decor, signs (ExtLevels)
 NCREW		equ	4
 NSRV		equ	8			; 4 desks, 2 gates, 2 train doors
 NPOP		equ	8			; coin pop-ups
@@ -195,6 +196,10 @@ U_SEATS		equ	4
 U_REVENUE	equ	5
 U_COFFEE	equ	6
 U_DESKS		equ	7
+U_LINE		equ	8			; V0.4: the second line (platform 2)
+U_KIOSK		equ	9			; kiosks: coins every second
+U_DECOR		equ	10			; plants, flowers, lamps, statue: +5 % fares
+U_SIGNS		equ	11			; clock, LED board, ad boards: +5 % fares
 
 ; a passenger
 P_STATE		equ	0			; PS_...

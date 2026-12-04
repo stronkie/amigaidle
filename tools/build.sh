@@ -11,6 +11,7 @@ VER=${VER:-0.1}
 NAME=StronkieStationTycoon
 mkdir -p build
 python3 tools/make_art.py >/dev/null || exit 1          # src/gen.s, build/Station.pic
+[ -f build/Station.trv ] && [ src/travel_gen.s -nt tools/make_travel.py ] || python3 tools/make_travel.py >/dev/null || exit 1   # the journey (build/Station.trv)
 [ -f src/music.s ] || python3 tools/make_sound.py >/dev/null || exit 1
 python3 tools/make_hd_icons.py >/dev/null || exit 1
 python3 tools/make_icon.py build/Station.info >/dev/null || exit 1
@@ -31,6 +32,7 @@ edition() {
   python3 $TK/tools/pack/crunch.py $B/Station $B/disk/Station >/dev/null || exit 1
   cp build/Station.info $B/disk/
   cp build/Station.pic $B/disk/Station.pic
+  cp build/Station.trv $B/disk/Station.trv
   cp $B/Install-HD $B/disk/; cp build/Install-HD.info $B/disk/
   cp $RM $B/disk/ReadMe
   printf 'Station\n' > $B/disk/s/startup-sequence
@@ -41,6 +43,7 @@ edition() {
   rm -rf $B/hd && mkdir -p $B/hd/Station$ED
   cp $B/Station $B/Station.game build/Station.info $B/hd/Station$ED/
   cp build/Station.pic $B/hd/Station$ED/Station.pic
+  cp build/Station.trv $B/hd/Station$ED/Station.trv
   cp $RM $B/hd/Station$ED/ReadMe
   rm -f build/${NAME}_V${VER}${SUF}_harddrive.zip
   (cd $B/hd && zip -qr ../../${NAME}_V${VER}${SUF}_harddrive.zip Station$ED)
@@ -49,6 +52,7 @@ edition() {
   rm -rf $B/whd && mkdir -p $B/whd/Station$ED/data
   cp $B/Station.slave $B/whd/Station$ED/Station.slave
   cp $B/Station.game $B/whd/Station$ED/data/Station.game
+  cp build/Station.trv $B/whd/Station$ED/data/Station.trv
   cp $RM $B/whd/Station$ED/ReadMe
   cp src/whdload/ReadMe_WHDLoad.txt $B/whd/Station$ED/ReadMe.WHDLoad
   python3 tools/make_icon.py $B/whd/Station$ED/Station.info project WHDLoad SLAVE=Station.slave PRELOAD >/dev/null || exit 1

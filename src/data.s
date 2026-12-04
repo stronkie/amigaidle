@@ -42,8 +42,24 @@ UpgTab:	dc.l	25
 	dc.w	400,3
 	dc.l	TxtUDesks
 	dc.w	2,0
+	dc.l	15000				; V0.4: the second line
+	dc.w	100,1
+	dc.l	TxtULine
+	dc.w	2,0
+	dc.l	3000				; kiosks
+	dc.w	600,3
+	dc.l	TxtUKiosk
+	dc.w	3,0
+	dc.l	1500				; decoration
+	dc.w	300,5
+	dc.l	TxtUDecor
+	dc.w	3,0
+	dc.l	8000				; signs & clock
+	dc.w	400,4
+	dc.l	TxtUSigns
+	dc.w	3,0
 ; where an upgrade shows on the station (x, y of the "LV 12")
-UpgSpots:	dc.w	176,70,60,60,30,150,272,44,272,56,272,68,154,46,0,52
+UpgSpots:	dc.w	176,70,60,60,30,150,272,44,272,56,272,68,154,46,0,52,304,44,96,120,40,110,100,30
 ; people in the hall (x, y of the feet, look), per city, -1 = end
 CrowdTab:	dc.l	CrowdParis,CrowdLondon,CrowdBerlin,CrowdRome,CrowdTokyo
 CrowdParis:	dc.w	138,151,2,162,151,5,150,151,7,108,140,1,40,128,4,96,100,6,-1
@@ -52,8 +68,8 @@ CrowdBerlin:	dc.w	130,139,4,170,139,7,72,140,2,40,118,6,100,150,1,104,96,3,-1
 CrowdRome:	dc.w	138,151,0,162,151,3,50,130,5,92,138,7,110,104,2,32,146,4,-1
 CrowdTokyo:	dc.w	128,140,6,166,148,1,84,146,3,50,116,0,104,124,5,30,140,2,-1
 ; a hint on every card
-UpgHints:	dc.l	TxtHGate,TxtHTicket,TxtHSpawn,TxtHSeating,TxtHSeats,TxtHRevenue,TxtHCoffee,TxtHDesks
-TabUpg:	dc.b	U_GATE,U_TICKET,U_SPAWN,U_SEATING,U_SEATS,U_REVENUE,U_COFFEE,U_DESKS,-1
+UpgHints:	dc.l	TxtHGate,TxtHTicket,TxtHSpawn,TxtHSeating,TxtHSeats,TxtHRevenue,TxtHCoffee,TxtHDesks,TxtHLine,TxtHKiosk,TxtHDecor,TxtHSigns
+TabUpg:	dc.b	U_GATE,U_TICKET,U_SPAWN,U_SEATING,U_SEATS,U_REVENUE,U_COFFEE,U_DESKS,U_LINE,U_KIOSK,U_DECOR,U_SIGNS
 	even
 
 ; the cities: names and the lifetime coins that open them
@@ -131,13 +147,15 @@ TopBtns:	dc.w	2,13,72,10,0,KEY_SPACE,0
 	dc.w	276,13,42,10,3,KEY_ESC,0
 	dc.l	TxtSet
 	dc.w	-1
-TabBtns:	dc.w	4,162,66,12,0,KEY_1,0
+TabBtns:	dc.w	4,162,58,12,0,KEY_1,0
 	dc.l	TxtTabS
-	dc.w	72,162,66,12,1,KEY_2,0
+	dc.w	64,162,58,12,1,KEY_2,0
 	dc.l	TxtTabT
-	dc.w	140,162,66,12,2,KEY_3,0
+	dc.w	124,162,58,12,2,KEY_3,0
 	dc.l	TxtTabR
-	dc.w	250,162,66,12,3,KEY_B,0
+	dc.w	184,162,58,12,3,KEY_4,0
+	dc.l	TxtTabSh
+	dc.w	250,162,66,12,4,KEY_B,0
 	dc.l	TxtBuy1
 	dc.w	-1
 CardBtns:	dc.w	8,CARDY+38,92,16,0,KEY_Q,0
@@ -158,6 +176,10 @@ NavBtns:	dc.w	2,239,62,16,0,$50,0		; F1 .. F5
 	dc.w	256,239,62,16,4,$54,0
 	dc.l	TxtCrew
 	dc.w	-1
+WmBtns:		dc.w	234,226,76,18,9,KEY_ESC,0	; V0.4 the world map
+	dc.l	TxtBack
+	dc.w	-1
+WmNames:	dc.l	TxtParis,TxtLondon,TxtBerlin,TxtRome,TxtTokyo,TxtWmRaven
 BackBtn:	dc.w	124,214,72,16,9,KEY_ESC,0
 	dc.l	TxtBack
 	dc.w	-1
@@ -219,11 +241,19 @@ TxtUSeats:	dc.b	'SEAT COUNT',0
 TxtURevenue:	dc.b	'SEAT REVENUE',0
 TxtUCoffee:	dc.b	'COFFEE BAR',0
 TxtUDesks:	dc.b	'TICKET DESKS',0
+TxtULine:	dc.b	'SECOND LINE',0
+TxtUKiosk:	dc.b	'KIOSKS',0
+TxtUDecor:	dc.b	'DECORATION',0
+TxtUSigns:	dc.b	'SIGNS + CLOCK',0
 TxtParis:	dc.b	'PARIS',0
 TxtLondon:	dc.b	'LONDON',0
 TxtBerlin:	dc.b	'BERLIN',0
 TxtRome:	dc.b	'ROME',0
 TxtTokyo:	dc.b	'TOKYO',0
+TxtWmRaven:	dc.b	'RAVENMOOR',0
+TxtWmTitle:	dc.b	'ROUTES - WHERE TO NEXT?',0
+TxtWmHere:	dc.b	'YOUR STATION IS HERE',0
+TxtWmGo:	dc.b	'OPEN - CLICK TO TRAVEL THERE',0
 TxtTickets:	dc.b	'TICKETS',0
 TxtPlat1:	dc.b	'1',0
 TxtPlat2:	dc.b	'2',0
@@ -271,6 +301,10 @@ TxtHSeats:	dc.b	'+3 SEATS A TRAIN',0
 TxtHRevenue:	dc.b	'+10% COINS A SEAT',0
 TxtHCoffee:	dc.b	'COINS EVERY SECOND',0
 TxtHDesks:	dc.b	'ONE MORE DESK',0
+TxtHLine:	dc.b	'OPENS PLATFORM 2',0
+TxtHKiosk:	dc.b	'COINS EVERY SECOND',0
+TxtHDecor:	dc.b	'+5% FARES, PRETTIER',0
+TxtHSigns:	dc.b	'+5% FARES, NEW SIGNS',0
 TxtSaved:	dc.b	'SAVED',0
 TxtX2:		dc.b	'2X ',0
 TxtSpeed:	dc.b	'SPEED 2X',0
@@ -281,6 +315,7 @@ TxtSet:		dc.b	'SET',0
 TxtTabS:	dc.b	'STATION',0
 TxtTabT:	dc.b	'TRAIN',0
 TxtTabR:	dc.b	'ROOMS',0
+TxtTabSh:	dc.b	'SHOPS',0
 TxtBuy1:	dc.b	'BUY X1',0
 TxtBuy10:	dc.b	'BUY X10',0
 TxtBuyMax:	dc.b	'BUY MAX',0
@@ -477,5 +512,6 @@ TxtT28:		dc.b	'OPEN TOKYO',0
 TxtT29:		dc.b	'SEAT 1,000,000 PASSENGERS',0
 TxtT30:		dc.b	'HIRE ALL 20 CREW',0
 SaveName:	dc.b	'Station.sav',0
+TrvName:	dc.b	'Station.trv',0
 	even
 	section	code,code

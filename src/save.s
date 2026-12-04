@@ -29,7 +29,14 @@ LoadSave:
 	move.l	#GameStateEnd-GameState+16,d0
 	bsr	LoadFile
 	cmp.l	#GameStateEnd-GameState,d0
+	beq.s	.sz
+	cmp.l	#GameStateV1End-GameState,d0	; V0.4: a save of V0.1-V0.3
 	bne.s	.x
+	lea	LoadBuf+(GameStateV1End-GameState),a0
+	move.w	#(GameStateEnd-GameStateV1End)/2-1,d0
+.z:	clr.w	(a0)+				; (StateVer 0: made new below)
+	dbf	d0,.z
+.sz:
 	cmp.l	#SAVEMAGIC,LoadBuf
 	bne.s	.x
 	move.w	#1,HaveSave
@@ -49,7 +56,16 @@ ContinueGame:
 	move.w	#(GameStateEnd-GameState)/2-1,d0
 .c:	move.w	(a0)+,(a1)+
 	dbf	d0,.c
-	bsr	ResetRun
+	tst.w	StateVer			; V0.4: an old save keeps platform 2
+	bne.s	.v
+	move.w	#1,StateVer			; in every city it had opened
+	lea	ExtLevels,a0
+	move.w	CitiesOpen,d0
+	subq.w	#1,d0
+.ol:	move.w	#1,(a0)
+	addq.l	#8,a0
+	dbf	d0,.ol
+.v:	bsr	ResetRun
 	; the income counter starts where it was
 	lea	BagTmp,a0
 	lea	IncomeMin,a1

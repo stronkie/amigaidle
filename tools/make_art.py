@@ -593,6 +593,107 @@ def station(things=True, k=0):
     return p
 
 
+# ---------------------------------------------------------------- V0.4 shop items
+def it_barrier(p):          # platform 2 closed: a barrier over track 2
+    x, y = 288, 38
+    p.rect(x + 1, y + 2, 30, 3, RED)
+    for xx in range(x + 1, x + 31, 6):
+        p.rect(xx, y + 2, 3, 3, WHITE)
+    p.rect(x + 2, y, 2, 10, DGREY); p.rect(x + 28, y, 2, 10, DGREY)
+    p.rrect(x + 6, y + 6, 20, 7, NAVY, 1)
+    p.ctext('SOON', x + 16, y + 7, YELLOW)
+
+
+def kiosk(p, x, y, awn):
+    p.rect(x + 1, y + 15, 24, 2, GROUT)
+    for i in range(6):
+        p.rect(x + i * 4, y, 4, 4, awn if i % 2 == 0 else WHITE)
+    p.rect(x, y + 4, 24, 11, LWOOD); p.hline(x, y + 4, 24, WOOD)
+    p.rect(x + 2, y + 6, 20, 5, WHITE)
+    for i, c in enumerate((RED, BLUE, YELLOW, LGREEN, PINK)):
+        p.rect(x + 3 + i * 4, y + 7, 3, 3, c)
+    p.rect(x, y + 12, 24, 3, WOOD)
+
+
+def it_kiosk1(p): kiosk(p, 140, 90, RED)
+def it_kiosk2(p): kiosk(p, 92, 104, BLUE)
+def it_kiosk3(p): kiosk(p, 30, 122, GREEN)
+
+
+def it_decor1(p):           # a flower box
+    x, y = 104, 66
+    p.rect(x, y + 5, 14, 4, WOOD); p.hline(x, y + 5, 14, LWOOD)
+    for i, c in enumerate((PINK, YELLOW, RED, PURPLE, PINK)):
+        p.px(x + 1 + i * 3, y + 3, GREEN); p.px(x + 1 + i * 3, y + 4, GREEN)
+        p.rect(x + i * 3, y + 1, 2, 2, c)
+
+
+def it_decor2(p):           # a big plant
+    plant(p, 164, 112)
+
+
+def it_decor3(p):           # a lamp post
+    x, y = 38, 84
+    p.rect(x, y, 2, 16, DGREY); p.rect(x - 2, y + 15, 6, 2, GROUT)
+    p.rrect(x - 2, y - 4, 6, 5, YELLOW, 1); p.hline(x - 2, y - 4, 6, DGREY)
+
+
+def it_decor4(p):           # a flower bed
+    x, y = 170, 140
+    p.rrect(x, y, 14, 8, BROWN, 2)
+    for (a, b, c) in ((2, 2, RED), (6, 1, YELLOW), (10, 3, PINK), (4, 5, PURPLE), (9, 5, RED)):
+        p.rect(x + a, y + b, 2, 2, c)
+
+
+def it_decor5(p):           # a statue of Stronkie
+    x, y = 98, 126
+    p.rect(x, y + 16, 16, 4, LGREY); p.hline(x, y + 16, 16, WHITE); p.rect(x + 1, y + 20, 16, 1, GROUT)
+    p.art(x + 2, y, ['....yy....', '.....y....', '...gggg...', '..gWggWg..', '.gggggggg.',
+                     '.ggg..ggg.', '.gggggggg.', '..gg..gg..', '...gggg...', '..gg..gg..',
+                     '..gg..gg..', '.ggg..ggg.'], {'y': YELLOW, 'g': MGREY, 'W': WHITE})
+
+
+def it_sign1(p):            # a big station clock (over the window)
+    x, y = 120, 27
+    p.rect(x, y, 14, 12, WALLD)
+    p.disc(x + 7, y + 6, 5, NAVY); p.disc(x + 7, y + 6, 4, WHITE)
+    p.vline(x + 7, y + 3, 4, NAVY); p.hline(x + 7, y + 6, 3, RED)
+
+
+def it_sign2(p):            # an LED departures board on the concourse
+    x, y = 194, 25
+    p.rrect(x, y, 28, 10, INK + 0 if False else NAVY, 1)
+    for yy in (y + 2, y + 5):
+        for xx in range(x + 2, x + 26, 2):
+            p.px(xx, yy, ORANGE)
+    p.rect(x + 2, y + 8, 8, 1, LGREEN)
+
+
+def it_sign3(p):            # a Stronkie Soft ad board on the roof
+    x, y = 282, 25
+    p.rrect(x, y, 36, 11, PURPLE, 1)
+    p.ctext('STRONKIE', x + 18, y + 2, YELLOW)
+
+
+def it_sign4(p):            # an information pillar on the platform
+    x, y = 264, 136
+    p.rect(x + 3, y + 3, 14, 10, NAVY); p.rect(x + 4, y + 4, 12, 4, CYAN)
+    p.ctext('i', x + 10, y + 3, WHITE); p.rect(x + 9, y + 13, 2, 3, DGREY)
+
+
+SHOPITEMS = [   # sheet x, sheet y, w, h, function (copied to the same x)
+    (288, 0, 32, 16, it_barrier),
+    (140, 192, 24, 17, it_kiosk1), (92, 192, 24, 17, it_kiosk2), (30, 192, 24, 17, it_kiosk3),
+    (104, 212, 14, 9, it_decor1), (157, 212, 15, 16, it_decor2), (35, 212, 8, 22, it_decor3),
+    (170, 212, 14, 8, it_decor4), (98, 234, 18, 21, it_decor5),
+    (120, 0, 14, 12, it_sign1), (194, 0, 28, 10, it_sign2), (282, 20, 36, 11, it_sign3),
+    (264, 20, 20, 16, it_sign4),
+]
+SHOPDEST = {'it_barrier': 38, 'it_kiosk1': 90, 'it_kiosk2': 104, 'it_kiosk3': 122,
+            'it_decor1': 66, 'it_decor2': 100, 'it_decor3': 80, 'it_decor4': 140, 'it_decor5': 126,
+            'it_sign1': 27, 'it_sign2': 25, 'it_sign3': 25, 'it_sign4': 136}
+
+
 def sheet():
     """pieces copied at run time: train parts (x 224, word aligned),
     closed desks and the coffee bar off (at their own x), city posters"""
@@ -647,6 +748,12 @@ def sheet():
         q = Pic(WALL)
         landmark(q, k)
         s.a[100 + k * 18:100 + k * 18 + 16, 144:168] = q.a[25:41, 144:168]
+    # V0.4: things to buy (colour 0 = see-through; same x as on the station)
+    for (sx, sy, w, h, fn) in SHOPITEMS:
+        q = Pic(INK)
+        fn(q)
+        dy = SHOPDEST[fn.__name__]
+        s.a[sy:sy + h, sx:sx + w] = q.a[dy:dy + h, sx:sx + w]
     return s
 
 
@@ -788,6 +895,14 @@ ICONS = [
      {'l': LGREY, 'w': WHITE, 'b': BROWN, 'g': MGREY}),           # coffee
     (['..hh....', '..ss....', 'wwwwwwww', 'wllllllw', 'w..ll..w', 'w..ll..w', 'w......w', '........'],
      {'h': BROWN, 's': SKIN, 'w': WOOD, 'l': LWOOD}),             # desks
+    (['g......g', 'gwwwwwwg', 'g......g', 'gwwwwwwg', 'g......g', 'gwwwwwwg', 'g......g', 'gwwwwwwg'],
+     {'g': DGREY, 'w': WOOD}),                                    # line 2 (rails)
+    (['rwrwrwrw', 'rwrwrwrw', 'llllllll', 'lyy..ppl', 'lyy..ppl', 'llllllll', 'l......l', 'l......l'],
+     {'r': RED, 'w': WHITE, 'l': LWOOD, 'y': YELLOW, 'p': PINK}),  # kiosk
+    (['.p..y...', 'ppp.yyy.', '.p.g.y..', '...g..g.', '.g.g.g..', '..ggg...', '.oooooo.', '..oooo..'],
+     {'p': PINK, 'y': YELLOW, 'g': GREEN, 'o': ORANGE}),          # decor (flowers)
+    (['..kkkk..', '.kwwwwk.', 'kwwkwwwk', 'kwwkwwwk', 'kwwwkkwk', 'kwwwwwwk', '.kwwwwk.', '..kkkk..'],
+     {'k': NAVY, 'w': WHITE}),                                    # signs (clock)
     (['..rrr...', '.rrwrr..', '.rwwwr..', '.rrwrr..', '..rrr...', '...r....', '...r....', '..ggg...'],
      {'r': RED, 'w': WHITE, 'g': DGREY}),                         # next city
 ]
@@ -832,10 +947,24 @@ def main():
     o.append('Palette:\tdc.w\t' + ','.join('$%03x' % c for c in PAL))
     o.append('CityCols:\tdc.w\t' + ','.join('$%03x' % c for t in CITYCOL for c in t))
     o += icons_s()
+    o.append('; V0.4 shop items: x, sheet y, w, h, station y (0 barrier, 1-3 kiosks, 4-8 decor, 9-12 signs)')
+    o.append('ShopPatches:')
+    for (sx, sy, w, h, fn) in SHOPITEMS:
+        o.append('\tdc.w\t%d,%d,%d,%d,%d' % (sx, sy, w, h, SHOPDEST[fn.__name__]))
     o.append('Pow95:\tdc.w\t' + ','.join(str(min(65535, round(65536 * 0.95 ** n))) for n in range(256)))
+    # V0.4: the world map of ROUTES
+    import make_map
+    allowed = [i for i in range(32) if i not in (22, 23, 24, 25, 26)]
+    wm, wxy = make_map.render([rgb(c) for c in PAL], allowed)
+    wmp = Pic(0)
+    wmp.a[:, :] = wm
+    wmp.png('worldmap.png')
+    o.append('; V0.4 the cities on the world map (x, y): Paris London Berlin Rome Tokyo Ravenmoor')
+    o.append('CityMapXY:\tdc.w\t' + ','.join('%d,%d' % (round(wxy[n][0]), round(wxy[n][1]))
+                                          for n in ('PARIS', 'LONDON', 'BERLIN', 'ROME', 'TOKYO', 'RAVENMOOR')))
     sizes = []
     o.append('StationPics:\tdc.l\t' + ','.join('StationPic%d' % k for k in range(5)))
-    for name, pic in [('TitlePic', tt), ('SheetPic', sh)] + [('StationPic%d' % k, sts[k]) for k in range(5)]:
+    for name, pic in [('TitlePic', tt), ('SheetPic', sh), ('WorldPic', wmp)] + [('StationPic%d' % k, sts[k]) for k in range(5)]:
         pk = lzpack(pic.planes())
         sizes.append('%s %d' % (name, len(pk)))
         o += dcb(name, pk)
@@ -845,4 +974,5 @@ def main():
     print('packed:', ', '.join(sizes))
 
 
-main()
+if __name__ == '__main__':
+    main()

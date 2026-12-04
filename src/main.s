@@ -79,6 +79,8 @@ InitAll:
 	include	"data.s"
 	include	"font.s"
 	include	"gen.s"
+	include	"travel_gen.s"
+	include	"travel.s"
 	include	"sprites.s"
 	section	code,code
 	include	"player.s"
@@ -160,6 +162,19 @@ PressGen:	ds.w	1
 ScreenGen:	ds.w	1
 HaveArt:	ds.w	1
 ArtCity:	ds.w	1
+TrvDest:	ds.w	1			; V0.4 the journey
+TrvT:		ds.w	1
+TrvOut:		ds.w	1
+TrvFade:	ds.w	1
+TrvFinal:	ds.w	1
+TrvClack:	ds.w	1
+TrvGravel:	ds.w	1
+TrvX:		ds.w	8
+TrvLook:	ds.l	1
+TrvBack:	ds.l	1
+WmHover:	ds.w	1			; V0.4 the world map
+WmBlink:	ds.w	1
+WmOldY:		ds.w	1
 WarnOn:		ds.w	1
 StronkieOn:	ds.w	1
 BagKind:	ds.w	1
@@ -249,10 +264,11 @@ TopIncOld:	ds.b	32
 ; 64 bit numbers
 BTmp1:		ds.l	2
 RavenTmp:	ds.l	2
+KioskTmp:	ds.l	2
 BTmp2:		ds.l	2
 PassValue:	ds.l	2
 CoffeeVal:	ds.l	2
-CostCache:	ds.l	2*NUPG
+CostCache:	ds.l	2*NUPGX
 BuySum:		ds.l	2
 BuyTmp:		ds.l	2
 CoinsTmp:	ds.l	2
@@ -327,6 +343,10 @@ DailyStart:	ds.l	1			; passengers when it started
 DailyDone:	ds.w	1
 StronkieRides:	ds.w	1
 		ds.w	7			; (room for later)
+GameStateV1End:					; (V0.1-V0.3 saves end here)
+StateVer:	ds.w	1			; 0: an old save (V0.4 makes it 1)
+ExtLevels:	ds.w	NCITY*4			; per city: line 2, kiosk, decor, signs
+		ds.w	16			; (room for later)
 GameStateEnd:
 LoadBuf:	ds.b	GameStateEnd-GameState+16
 SheetBuf:	ds.b	PLANESIZE*NPLANES	; (CPU copies only: any memory)
