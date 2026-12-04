@@ -8,7 +8,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.1 – in development.** Free demo: `StronkieStationTycoon_V0.1_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.1 – released on itch (2 euro).** Free demo: `StronkieStationTycoon_V0.1_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
@@ -57,10 +57,9 @@ CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 
 
 ## Changelog
 
-### Not yet on itch (full game)
-
-- **V0.1 (04.12.2026)** – first version: the Paris station with desks, gates, bridge, platform and two trains; passengers state machine; 8 upgrades with 1.15^level prices and BUY x1/x10/MAX; income per minute; coin bags; crew; shop; 30 tasks with gems; 2x speed / 2x income; 5 cities (London at 500M); saving (autosave setting) and money while away (50 %, max 2 h); music and sound effects; developer mode; Stronkie Soft boot intro; free demo; hard drive and WHDLoad versions; print kit.
-
 ### On itch
 
-- **V0.1 Demo (04.12.2026)** – the first free demo (page "In development").
+- **V0.1 (04.12.2026)** – released, full game 2 euro (ADF, hard drive, WHDLoad); free demo, manual, box and labels.
+- **V0.1 (04.12.2026) details** – first version: the Paris station with desks, gates, bridge, platform and two trains; passengers state machine; 8 upgrades with 1.15^level prices and BUY x1/x10/MAX; income per minute; coin bags; crew; shop; 30 tasks with gems; 2x speed / 2x income; 5 cities (London at 500M); saving (autosave setting) and money while away (50 %, max 2 h); music and sound effects; developer mode; Stronkie Soft boot intro; free demo; hard drive and WHDLoad versions; print kit.
+
+- **V0.1 Demo (04.12.2026)** – the first free demo (page "In development" until the release the same day).
