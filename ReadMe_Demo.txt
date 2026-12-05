@@ -1,4 +1,4 @@
-STRONKIE STATION TYCOON  V0.4 - FREE DEMO
+STRONKIE STATION TYCOON  V0.5 - FREE DEMO
 =============================
 Created By Mark Stronks, Stronkie Soft  (c) 2026
 
@@ -61,6 +61,14 @@ DEVELOPER MODE
   F9 one hour of income.
 
 CHANGELOG
+  V0.5 (05.12.2026) - things happen in the station: rush hour,
+  school trips, a pickpocket to catch, lost suitcases, broken gates
+  and red signals to fix by clicking them (rewards!). Every station
+  grows: a plain halt, then a station hall (lamps, platform canopy),
+  then a grand terminal (red carpet, chandeliers, gold), each with
+  +10% fares and bonus gems. New look for all menus: the gem shop
+  as railway tickets, tasks on a departures board, crew portraits,
+  all 12 upgrades as cards, station-sign windows.
   V0.4 (04.12.2026) - a world map for ROUTES (click a city or press
   1-6), a photo-like journey to the new city (parallax train ride in
   about 300 colours, the Paris trip ends at the Eiffel tower),

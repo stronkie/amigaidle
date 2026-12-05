@@ -34,6 +34,7 @@ Start:
 	bne.s	.nl
 	move.w	#1,LoaderMode
 .nl:
+	move.w	#C_PANEL,PopBody		; V0.4b
 	bsr	SysInit
 	tst.l	d0
 	bne.s	.fail
@@ -79,6 +80,7 @@ InitAll:
 	include	"data.s"
 	include	"font.s"
 	include	"gen.s"
+	include	"events.s"
 	include	"travel_gen.s"
 	include	"travel.s"
 	include	"sprites.s"
@@ -162,6 +164,17 @@ PressGen:	ds.w	1
 ScreenGen:	ds.w	1
 HaveArt:	ds.w	1
 ArtCity:	ds.w	1
+PopTitle:	ds.w	1			; V0.4b menus
+PopBody:	ds.w	1
+StageNow:	ds.w	1			; V0.4b the station grows
+StagePending:	ds.w	1
+EvKind:		ds.w	1			; V0.4b events
+EvTimer:	ds.w	1
+EvNext:		ds.w	1
+EvGate:		ds.w	1
+EvX:		ds.w	1
+EvY:		ds.w	1
+EvVal:		ds.l	2
 AmbQ:		ds.w	2			; V0.4 the station sounds
 AmbQN:		ds.w	1
 AmbPA:		ds.w	1
@@ -250,10 +263,10 @@ CardTickN:	ds.w	1
 GoalTick:	ds.w	1
 StrBuf:		ds.b	200
 CharRows:	ds.b	32
-MenuBtns:	ds.b	BT_SIZE*12+2
+MenuBtns:	ds.b	BT_SIZE*14+2
 SpeedTxt:	ds.b	16
 IncTxt:		ds.b	16
-CostTxt:	ds.b	16*3+16*8
+CostTxt:	ds.b	16*3+16*NUPGX
 CrewTxt:	ds.b	16*4
 ShopFreeTxt:	ds.b	16
 DotRows:	ds.w	5

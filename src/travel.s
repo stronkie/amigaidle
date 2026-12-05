@@ -619,7 +619,15 @@ WmInfo:
 	beq	.raven
 	cmp.w	City,d7
 	bne.s	.o
+	lea	StrBuf,a1			; V0.4b: "YOUR STATION: A HALT"
 	lea	TxtWmHere,a0
+	bsr	StrCat
+	bsr	StageOf
+	lsl.w	#2,d0
+	lea	StageNames,a0
+	move.l	(a0,d0.w),a0
+	bsr	StrCat
+	lea	StrBuf,a0
 	bra.s	.t
 .o:	cmp.w	CitiesOpen,d7
 	bhs.s	.lk

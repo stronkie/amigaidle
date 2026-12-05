@@ -8,7 +8,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 
 ![Station](screenshots/s02_station.png)
 
-**Status: V0.4 (world map, photo journey between the cities, second line + shops, music per city, station sounds). V0.2 is on itch (2 euro); V0.3 and V0.4 go up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
+**Status: V0.5 (station events, the station grows, new menus). V0.2 is on itch (2 euro); V0.3, V0.4 and V0.5 go up on the next Sunday release.** Free demo: `StronkieStationTycoon_V0.2_Demo.adf` (Paris only, upgrades up to level 15, no saving).
 
 ## Features
 
@@ -29,6 +29,7 @@ Created By Mark Stronks, **Stronkie Soft**. Code, graphics and music written wit
 | ![Rome](screenshots/s10_rome.png) | ![Berlin](screenshots/s11_berlin.png) |
 | ![Routes](screenshots/s05_routes.png) | ![Tasks](screenshots/s06_tasks.png) |
 | ![The journey to Paris](screenshots/s13_journey_paris.png) | ![Shops](screenshots/s15_shops.png) |
+| ![Grand terminal](screenshots/s16_terminal.png) | ![Gem shop](screenshots/s17_shop.png) |
 
 ## Requirements
 
@@ -38,8 +39,8 @@ Amiga 500, 68000 (7 MHz), Kickstart / Workbench 3.1, 1 MB chip memory (8372A Agn
 
 | File | What |
 |---|---|
-| `StronkieStationTycoon_V0.4.adf` | the game (packed, Stronkie Soft boot intro) |
-| `StronkieStationTycoon_V0.4_Demo.adf` | the free demo |
+| `StronkieStationTycoon_V0.5.adf` | the game (packed, Stronkie Soft boot intro) |
+| `StronkieStationTycoon_V0.5_Demo.adf` | the free demo |
 | `itch/…_harddrive.zip`, `itch/…_WHDLoad.zip` | hard drive and WHDLoad versions (game and demo) |
 | `print/` | manual (A5), fold-up box (A3) and disk labels (A4) |
 | `src/` | 68000 source (vasm), `tools/` generators and build script |
@@ -65,6 +66,7 @@ CTRL + left ALT + D in the station (DEV on the top bar): F6 coins ×10 + 1M, F7 
 
 ### Since the last itch release (for the next Sunday release)
 
+- **V0.5 (05.12.2026)** – Things happen in the station every minute or two: RUSH HOUR (three times the passengers for 30 s), a SCHOOL TRIP (a class in yellow shirts walks in at once), a PICKPOCKET running through the hall (click him: a reward), a LOST SUITCASE (click it: a reward, sometimes a gem), a BROKEN GATE and a RED SIGNAL (click FIX! before the crew gets there: a minute of income). Every station grows with what you build there: it starts as a plain halt with a dull floor, becomes a STATION HALL at 80 levels (lamps over the hall, a canopy with iron pillars on the platform, +3 gems) and a GRAND TERMINAL at 300 (red carpet, golden chandeliers, a gold ring around the star, a polished floor, +10 gems); each stage gives +10 % fares. New look for all menus: station-sign windows with a purple title bar and gold trim, the gem shop as railway tickets, tasks on a black departures board, crew cards with portraits, all 12 upgrades as cards with icons, message boxes in the same style.
 - **V0.4 (04.12.2026)** – ROUTES is now a world map of Europe with Japan: click a city (or press 1–6) and a little train runs over the map to it, then a photo-like journey plays – a parallax train ride made from Mark's pictures, about 300 colours on screen (16 per band, the copper swaps the colour banks), every layer scrolling at its own speed; the trip to Paris runs into the evening panorama and stops at the Eiffel tower, the other cities get their own light (London grey day, Berlin dusk, Rome warm afternoon, Tokyo night, Ravenmoor moonlight). The journey pictures load from `Station.trv` on the disk. You start with one line: platform 2 is closed until you buy SECOND LINE (ROOMS). New SHOPS tab: kiosks (coins every second), decoration and signs + clock (+5 % fares a level and a prettier station). Every city has its own music: Paris musette accordion, London pop, Berlin electro, Rome tarantella mandolin, Tokyo city pop. Station sounds: the crowd murmurs (louder with more people), bing-bong announcements, brakes when a train comes in, the guard's whistle and the door beeps when it leaves. Old saves keep platform 2 in every city they had opened.
 - **V0.3 (04.12.2026)** – fixes: the screen no longer goes black while the game saves (the display stays on during disk access; under WHDLoad it autosaves every 5 minutes at most, a WHDLoad save swaps to the OS); every message box waits for a fresh click on OK (no left-over click or key closes it), a station picture can no longer cover a message; a "Welcome to your station in ..." box when you travel to a city and a box when the Ravenmoor line opens; station messages stay 5 seconds; tabs and the UPGRADE button turn purple when there is an upgrade you can buy.
 

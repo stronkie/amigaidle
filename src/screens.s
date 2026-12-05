@@ -36,6 +36,9 @@ PlayGame:
 .full:	bsr	DrawStation
 .ns:	bsr	RenderMap
 	bsr	FlipMap
+	tst.w	StagePending			; V0.4b: the station has grown
+	beq.s	.nm
+	bsr	StageUp
 .nm:	tst.w	TopDirty
 	beq.s	.nt
 	move.l	FrameCount,d0
@@ -173,6 +176,7 @@ RunSim:
 	move.w	#1,TopBtnDirty
 .nt:	bsr	CheckTasks
 	bsr	CheckCities
+	bsr	CheckStage			; V0.4b: has the station grown?
 	bsr	FindBottleneck
 	move.w	#1,TopDirty
 	bsr	GoalTicker
@@ -253,7 +257,14 @@ HandleInput:
 .nd:	tst.w	DevMode
 	beq.s	.nk
 	bsr	DevKeys
-.nk:	; the coin bag
+.nk:	; V0.4b: a broken gate / signal clicked
+	cmp.w	#1,Click
+	bne.s	.nev
+	bsr	EvClick
+	tst.w	d0
+	beq.s	.nev
+	clr.w	Click
+.nev:	; the coin bag
 	cmp.w	#1,Click
 	bne.s	.nbag
 	tst.w	BagOn
@@ -485,6 +496,8 @@ MenuOpen:
 	moveq	#26,d1
 	move.w	#312,d2
 	move.w	#210,d3
+	move.w	#1,PopTitle			; V0.4b: a station sign
+	move.w	#C_DBLUE,PopBody
 	bsr	Popup
 	move.w	#160,d0
 	moveq	#31,d1
@@ -496,12 +509,30 @@ MenuOpen:
 
 ; MenuClear: the inside of the menu panel
 MenuClear:
+	; V0.4b: dark blue, with a little railway track along the bottom
 	movem.l	d0-d4,-(sp)
-	moveq	#6,d0
-	moveq	#42,d1
-	move.w	#308,d2
-	move.w	#170,d3
-	moveq	#C_PANEL,d4
+	moveq	#7,d0
+	moveq	#46,d1
+	move.w	#306,d2
+	move.w	#186,d3
+	moveq	#C_DBLUE,d4
+	bsr	FillRect
+	moveq	#8,d0				; sleepers
+.sl:	move.w	#226,d1
+	moveq	#3,d2
+	moveq	#7,d3
+	moveq	#C_BROWN,d4
+	bsr	FillRect
+	addq.w	#8,d0
+	cmp.w	#308,d0
+	blo.s	.sl
+	moveq	#7,d0				; rails
+	move.w	#227,d1
+	move.w	#306,d2
+	moveq	#1,d3
+	moveq	#C_LGREY,d4
+	bsr	FillRect
+	addq.w	#4,d1
 	bsr	FillRect
 	movem.l	(sp)+,d0-d4
 	rts
@@ -585,18 +616,20 @@ ShopMenu:
 .draw:	bsr	MenuClear
 	moveq	#0,d7
 .r:	move.w	d7,d1
-	mulu	#30,d1
-	add.w	#48,d1
+	mulu	#33,d1
+	add.w	#52,d1
+	bsr	ShopTicket			; V0.4b: a railway ticket
 	move.w	d7,d0
 	lsl.w	#3,d0
 	lea	ShopTab,a2
 	add.w	d0,a2
 	move.l	(a2)+,a0			; the name
-	moveq	#14,d0
-	bsr	MTextW
+	moveq	#44,d0
+	moveq	#C_DBLUE,d2
+	bsr	DrawText
 	move.l	(a2)+,a0			; what it does
 	add.w	#10,d1
-	moveq	#14,d0
+	moveq	#44,d0
 	bsr	MText
 	sub.w	#10,d1
 	; the button: the price
@@ -626,7 +659,7 @@ ShopMenu:
 	lea	TxtOwned,a1
 	moveq	#1,d2
 .b:	move.w	d7,d0
-	subq.w	#2,d1
+	subq.w	#1,d1
 	bsr	RowButton
 	addq.w	#1,d7
 	cmp.w	#5,d7
@@ -687,6 +720,53 @@ ShopMenu:
 	bsr	PlaySfx
 	bra	.draw
 .x:	rts
+
+; ShopTicket: (d7 = row, d1 = text y) the row as a railway ticket
+ShopTicket:
+	movem.l	d0-d5,-(sp)
+	move.w	d1,d5
+	moveq	#10,d0
+	subq.w	#4,d1
+	move.w	#300,d2
+	moveq	#27,d3
+	moveq	#C_WHITE,d4
+	bsr	MenuCard
+	addq.w	#1,d0				; the purple edge
+	addq.w	#1,d1
+	moveq	#5,d2
+	moveq	#25,d3
+	moveq	#C_PURPLE,d4
+	bsr	FillRect
+	move.w	#204,d0				; the perforation
+	moveq	#6,d3
+.pf:	moveq	#1,d2
+	moveq	#2,d3
+	moveq	#C_LGREY,d4
+	bsr	FillRect
+	addq.w	#4,d1
+	move.w	d5,d2
+	add.w	#21,d2
+	cmp.w	d2,d1
+	blo.s	.pf
+	move.w	#202,d0				; the notches
+	move.w	d5,d1
+	subq.w	#4,d1
+	moveq	#5,d2
+	moveq	#3,d3
+	moveq	#C_DBLUE,d4
+	bsr	FillRect
+	add.w	#25,d1
+	bsr	FillRect
+	moveq	#18,d0				; the icon
+	move.w	d5,d1
+	subq.w	#1,d1
+	move.b	.ic(pc,d7.w),d4
+	ext.w	d4
+	move.w	d4,d5
+	bsr	CardIcon
+	movem.l	(sp)+,d0-d5
+	rts
+.ic:	dc.b	0,0,1,2,3,0
 
 ; CoinPack: 30 minutes of income (at least 100 passengers)
 CoinPack:
@@ -970,18 +1050,31 @@ CrewMenu:
 .draw:	bsr	MenuClear
 	moveq	#0,d7
 .r:	move.w	d7,d1
-	mulu	#38,d1
-	add.w	#48,d1
+	mulu	#40,d1
+	add.w	#56,d1
+	movem.l	d0-d5,-(sp)			; V0.4b: a card with a portrait
+	moveq	#10,d0
+	subq.w	#6,d1
+	move.w	#300,d2
+	moveq	#32,d3
+	moveq	#C_LBLUE,d4
+	bsr	MenuCard
+	moveq	#16,d0
+	addq.w	#5,d1
+	moveq	#5,d5
+	add.w	d7,d5
+	bsr	CardIcon
+	movem.l	(sp)+,d0-d5
 	move.w	d7,d0
 	mulu	#12,d0
 	lea	CrewTab,a2
 	add.w	d0,a2
 	move.l	(a2)+,a0
-	moveq	#14,d0
+	moveq	#44,d0
 	bsr	MTextW
 	move.l	(a2)+,a0
 	add.w	#10,d1
-	moveq	#14,d0
+	moveq	#44,d0
 	bsr	MText
 	sub.w	#10,d1
 	move.w	d7,d0
@@ -1061,6 +1154,7 @@ TasksMenu:
 	lea	TxtTasksT,a0
 	bsr	MenuOpen
 .draw:	bsr	MenuClear
+	bsr	TaskBoard			; V0.4b: a departures board
 	lea	MenuBtns,a0
 	move.w	#-1,(a0)
 	moveq	#0,d7				; rows
@@ -1079,8 +1173,9 @@ TasksMenu:
 	mulu	#32,d1
 	add.w	#48,d1
 	move.l	TK_TEXT(a2),a0
-	moveq	#12,d0
-	bsr	MTextW
+	moveq	#16,d0
+	moveq	#C_YELLOW,d2
+	bsr	DrawText
 	bsr	TaskDone			; -> d0, TaskCur
 	move.w	d0,d5
 	lea	StrBuf,a1
@@ -1099,9 +1194,10 @@ TasksMenu:
 	lea	TxtTaskGems2,a0
 	bsr	StrCat
 	lea	StrBuf,a0
-	moveq	#12,d0
+	moveq	#16,d0
 	add.w	#10,d1
-	bsr	MText
+	moveq	#C_ORANGE,d2
+	bsr	DrawText
 	sub.w	#12,d1
 	lea	TxtClaim,a1
 	moveq	#2,d2
@@ -1123,9 +1219,10 @@ TasksMenu:
 .e:	tst.w	d7
 	bne.s	.w
 	lea	TxtAllTasks,a0
-	moveq	#14,d0
+	moveq	#16,d0
 	moveq	#60,d1
-	bsr	MText
+	moveq	#C_ORANGE,d2
+	bsr	DrawText
 .w:	bsr	MenuWait
 	tst.w	d0
 	bmi.s	.x
@@ -1156,6 +1253,32 @@ TasksMenu:
 	bsr	Fanfare
 	bra	.draw
 .x:	move.w	#1,TopBtnDirty
+	rts
+
+; TaskBoard: (V0.4b) the tasks on a black departures board
+TaskBoard:
+	movem.l	d0-d4,-(sp)
+	moveq	#10,d0
+	moveq	#44,d1
+	move.w	#300,d2
+	move.w	#168,d3
+	moveq	#C_BLACK,d4
+	bsr	MenuCard
+	moveq	#12,d0				; the rows apart
+	moveq	#76,d1
+.l:	move.w	#296,d2
+	moveq	#1,d3
+	moveq	#C_DGREY,d4
+	bsr	FillRect
+	add.w	#32,d1
+	cmp.w	#208,d1
+	blo.s	.l
+	move.w	#204,d0				; the "platform" column
+	moveq	#46,d1
+	moveq	#1,d2
+	move.w	#164,d3
+	bsr	FillRect
+	movem.l	(sp)+,d0-d4
 	rts
 
 ; TasksCount: how many tasks (achievements) are done, top right
@@ -1207,7 +1330,7 @@ DailyRow:
 	tst.w	DailyDone
 	bne	.x
 	lea	TxtDaily,a0
-	moveq	#12,d0
+	moveq	#16,d0
 	moveq	#48,d1
 	moveq	#C_YELLOW,d2
 	bsr	DrawTextS
@@ -1229,9 +1352,10 @@ DailyRow:
 .cp:	move.b	(a1)+,(a0)+
 	bne.s	.cp
 	lea	StrBuf,a0
-	moveq	#12,d0
+	moveq	#16,d0
 	moveq	#58,d1
-	bsr	MText
+	moveq	#C_ORANGE,d2
+	bsr	DrawText
 	lea	TxtClaim,a1
 	moveq	#2,d2
 	cmp.l	d6,d5
@@ -1324,10 +1448,18 @@ SettingsMenu:
 	; the labels
 	lea	SetLabels,a2
 	moveq	#0,d7
-.lb:	move.l	(a2)+,a0
-	move.w	d7,d1
+.lb:	move.w	d7,d1
 	mulu	#22,d1
-	add.w	#52,d1
+	add.w	#45,d1
+	movem.l	d0-d4,-(sp)			; V0.4b: a card
+	moveq	#10,d0
+	move.w	#300,d2
+	moveq	#19,d3
+	moveq	#C_LBLUE,d4
+	bsr	MenuCard
+	movem.l	(sp)+,d0-d4
+	move.l	(a2)+,a0
+	addq.w	#7,d1
 	moveq	#16,d0
 	bsr	MTextW
 	move.l	(a2)+,a0			; the value (or 0)
@@ -1382,20 +1514,41 @@ SettingsMenu:
 ; UPGRADE: all eight upgrades of the city in one list
 ;---------------------------------------------------------------------
 UpgradeMenu:
+	; V0.4b: all twelve upgrades of the city as cards, two columns
 	lea	TxtUpgT,a0
 	bsr	MenuOpen
 .draw:	bsr	MenuClear
 	moveq	#0,d7
-.r:	move.w	d7,d1
-	mulu	#21,d1
-	add.w	#44,d1
-	move.w	d7,d0
+.r:	move.w	d7,d0				; the card: x d5, y d6
+	and.w	#1,d0
+	mulu	#150,d0
+	add.w	#10,d0
+	move.w	d0,d5
+	move.w	d7,d6
+	lsr.w	#1,d6
+	mulu	#27,d6
+	add.w	#47,d6
+	move.w	d5,d0
+	move.w	d6,d1
+	move.w	#146,d2
+	moveq	#25,d3
+	moveq	#C_LBLUE,d4
+	bsr	MenuCard
+	movem.l	d5,-(sp)
+	addq.w	#3,d0
+	addq.w	#2,d1
+	move.w	d7,d5
+	bsr	CardIcon2
+	movem.l	(sp)+,d5
+	move.w	d7,d0				; the name
 	bsr	UpgInfo
 	move.l	UG_NAME(a1),a0
-	moveq	#12,d0
+	move.w	d5,d0
+	add.w	#27,d0
+	move.w	d6,d1
+	addq.w	#3,d1
 	bsr	MTextW
-	; level and stat
-	lea	StrBuf,a1
+	lea	StrBuf,a1			; LV n
 	lea	TxtLv,a0
 	bsr	StrCat
 	move.w	d7,d0
@@ -1404,17 +1557,12 @@ UpgradeMenu:
 	ext.l	d0
 	move.l	a1,a0
 	bsr	FmtNum
-	move.l	a0,a1
-	move.b	#' ',(a1)+
-	move.b	#' ',(a1)+
-	move.w	d7,d0
-	move.w	d4,d1
-	bsr	StatStr
+	clr.b	(a0)
 	lea	StrBuf,a0
-	moveq	#12,d0
-	move.w	d7,d1
-	mulu	#21,d1
-	add.w	#54,d1
+	move.w	d5,d0
+	add.w	#27,d0
+	move.w	d6,d1
+	add.w	#14,d1
 	bsr	MText
 	; the price
 	move.w	d7,d0
@@ -1432,21 +1580,22 @@ UpgradeMenu:
 	lea	BuySum,a0
 	bsr	B_Fmt
 	move.l	(sp)+,a1
+	moveq	#0,d4
 	tst.w	d2
-	beq.s	.cant
-	moveq	#2,d2
-	bra.s	.b
-.cant:	moveq	#0,d2
+	beq.s	.b
+	moveq	#2,d4
 	bra.s	.b
 .max:	lea	TxtMax,a1
-	moveq	#1,d2
+	moveq	#1,d4
 .b:	move.w	d7,d0
-	move.w	d7,d1
-	mulu	#21,d1
-	add.w	#44,d1
-	bsr	RowButton
+	move.w	d5,d1
+	add.w	#100,d1
+	move.w	d6,d2
+	addq.w	#5,d2
+	moveq	#44,d3
+	bsr	CardBtn
 	addq.w	#1,d7
-	cmp.w	#NUPG,d7
+	cmp.w	#NUPGX,d7
 	bne	.r
 	bsr	MenuWait
 	tst.w	d0

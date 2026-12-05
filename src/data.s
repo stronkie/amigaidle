@@ -244,7 +244,7 @@ TxtUDesks:	dc.b	'TICKET DESKS',0
 TxtULine:	dc.b	'SECOND LINE',0
 TxtUKiosk:	dc.b	'KIOSKS',0
 TxtUDecor:	dc.b	'DECORATION',0
-TxtUSigns:	dc.b	'SIGNS + CLOCK',0
+TxtUSigns:	dc.b	'SIGNS+CLOCK',0
 TxtParis:	dc.b	'PARIS',0
 TxtLondon:	dc.b	'LONDON',0
 TxtBerlin:	dc.b	'BERLIN',0
@@ -252,7 +252,9 @@ TxtRome:	dc.b	'ROME',0
 TxtTokyo:	dc.b	'TOKYO',0
 TxtWmRaven:	dc.b	'RAVENMOOR',0
 TxtWmTitle:	dc.b	'ROUTES - WHERE TO NEXT?',0
-TxtWmHere:	dc.b	'YOUR STATION IS HERE',0
+TxtWmHere:	dc.b	'YOUR STATION: ',0
+	even
+StageNames:	dc.l	TxtStageN0,TxtStageN1,TxtStageN2
 TxtWmGo:	dc.b	'OPEN - CLICK TO TRAVEL THERE',0
 TxtTickets:	dc.b	'TICKETS',0
 TxtPlat1:	dc.b	'1',0
@@ -265,6 +267,21 @@ TxtSlowDesk:	dc.b	'SLOW: TICKETS',0
 TxtSlowGate:	dc.b	'SLOW: GATES',0
 TxtSlowTrain:	dc.b	'SLOW: TRAINS',0
 TxtGhostIn:	dc.b	'A GHOST! CLICK IT TO ZAP IT',0
+TxtEvRush:	dc.b	'RUSH HOUR! BUSY BUSY!',0
+TxtEvSchool:	dc.b	'A SCHOOL TRIP ARRIVES!',0
+TxtEvGate:	dc.b	'GATE BROKEN! CLICK FIX!',0
+TxtEvSignal:	dc.b	'SIGNAL RED! CLICK FIX!',0
+TxtEvThief:	dc.b	'PICKPOCKET! CATCH HIM!',0
+TxtEvCase:	dc.b	'A LOST SUITCASE! CLICK',0
+TxtEvCaseOk:	dc.b	'SUITCASE RETURNED!',0
+TxtEvCaseGem:	dc.b	'THE OWNER GIVES A GEM!',0
+TxtEvCaught:	dc.b	'PICKPOCKET CAUGHT!',0
+TxtEvAway:	dc.b	'THE THIEF GOT AWAY...',0
+TxtEvFixed:	dc.b	'REPAIRED! A REWARD!',0
+TxtEvCrewFix:	dc.b	'THE CREW FIXED IT.',0
+TxtEvGateM:	dc.b	'GATE BROKEN!',0
+TxtEvSignalM:	dc.b	'SIGNAL RED!',0
+TxtFix:		dc.b	'FIX!',0
 TxtZapped:	dc.b	'ZAPPED! GHOST ZAPPERS BONUS',0
 TxtStronkieIn:	dc.b	'STRONKIE IS IN THE STATION!',0
 TxtStronkieGem:	dc.b	'STRONKIE TOOK THE TRAIN: +1 GEM',0
@@ -290,6 +307,13 @@ TxtRavenMsg:	dc.b	'The Ravenmoor line is open! Your new',10
 		dc.b	'tickets give more income for good.',10
 		dc.b	'Build up Paris again - faster now.',0
 TxtArriveT:	dc.b	'ALL ABOARD!',0
+TxtStageT1:	dc.b	'A STATION HALL!',0
+TxtStage1:	dc.b	'Your little halt has grown',10,'into a real station hall:',10,'lamps over the hall and',10,'a canopy on the platform.',10,10,'Bonus: +3 gems!',0
+TxtStageT2:	dc.b	'GRAND TERMINAL!',0
+TxtStage2:	dc.b	'This is now a grand terminal:',10,'a red carpet, chandeliers,',10,'a golden star and a polished',10,'floor. People come from far!',10,10,'Bonus: +10 gems!',0
+TxtStageN0:	dc.b	'HALT',0
+TxtStageN1:	dc.b	'STATION HALL',0
+TxtStageN2:	dc.b	'GRAND TERMINAL',0
 TxtArrive1:	dc.b	'Welcome to your station in ',0
 TxtArrive2:	dc.b	'!',10,'Everything here pays much more.',10
 		dc.b	'Click OK to open the station.',0
@@ -415,9 +439,9 @@ TxtCredit:	dc.b	'CREATED BY MARK STRONKS, STRONKIE SOFT',0
 TxtCopyright:	dc.b	'(C) 2026 STRONKIE SOFT',0
 TxtFreeDemo:	dc.b	'FREE DEMO',0
 	ifne	DEMO
-TxtVersion:	dc.b	'DEMO V0.4',0
+TxtVersion:	dc.b	'DEMO V0.5',0
 	else
-TxtVersion:	dc.b	'V0.4',0
+TxtVersion:	dc.b	'V0.5',0
 	endc
 TxtCredits:	dc.b	1,C_DBLUE,'STRONKIE STATION TYCOON',10,10
 		dc.b	1,C_NAVY,'CREATED BY MARK STRONKS,',10

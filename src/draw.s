@@ -282,7 +282,23 @@ Patches:
 	moveq	#16,d3
 	moveq	#25,d4
 	bsr	CopyRectXY
-	; V0.4: the things bought in SHOPS, and the barrier over track 2
+	; V0.4b: the station grows (under everything else)
+	bsr	StageOf
+	tst.w	d0
+	beq.s	.nst
+	move.w	d0,d7
+	moveq	#13,d0				; STATION HALL: canopy, lamps
+	bsr	ShopPatch
+	moveq	#14,d0
+	bsr	ShopPatch
+	cmp.w	#2,d7
+	blo.s	.nst
+	moveq	#15,d0				; GRAND TERMINAL: carpet, chandeliers, ring
+.gt:	bsr	ShopPatch
+	addq.w	#1,d0
+	cmp.w	#19,d0
+	bne.s	.gt
+.nst:	; V0.4: the things bought in SHOPS, and the barrier over track 2
 	moveq	#U_LINE,d0
 	bsr	GetLevel
 	tst.w	d0
@@ -898,10 +914,11 @@ RenderMap:
 	add.w	d2,a2
 	move.w	d0,(a2)
 	move.w	d1,2(a2)
-	move.w	#SPR_BAG,a0
-	tst.w	BagKind
-	beq.s	.bk
-	move.w	#SPR_GHOST,a0
+	move.w	BagKind,d2			; bag, ghost, pickpocket, suitcase
+	add.w	d2,d2
+	move.w	.bspr(pc,d2.w),a0
+	bra.s	.bk
+.bspr:	dc.w	SPR_BAG,SPR_GHOST,SPR_THIEF,SPR_CASE
 .bk:	bsr	SprDraw
 .nb:	; 5. the passengers that moved or were wiped
 	lea	Pass,a2
@@ -957,7 +974,30 @@ RenderMap:
 	move.l	WarnText,a0
 	moveq	#C_RED,d2
 	bsr	DrawTextS
-.nw:	move.l	(sp)+,DrawTarget
+.nw:	; V0.4b: the message box stays on top of the people walking by
+	tst.w	ToastTimer
+	beq.s	.nt
+	move.l	FrameCount,d0
+	and.w	#7,d0
+	bne.s	.nt
+	moveq	#TOASTX,d0
+	move.w	#TOASTY,d1
+	move.w	#TOASTW,d2
+	moveq	#11,d3
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#2,d3
+	moveq	#C_DBLUE,d4
+	bsr	FillRect
+	move.l	ToastText,a0
+	move.w	#TOASTX+TOASTW/2,d0
+	move.w	#TOASTY+2,d1
+	moveq	#C_YELLOW,d2
+	bsr	DrawTextC
+.nt:	move.l	(sp)+,DrawTarget
 	movem.l	(sp)+,d0-d7/a0-a6
 	rts
 ; a text box (x.w, y.w per buffer at a2, then w at 8(a2))

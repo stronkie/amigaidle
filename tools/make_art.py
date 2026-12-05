@@ -179,6 +179,26 @@ GHOST = ['..ggg..',
          'gwgwgwg',
          'g.g.g.g']
 
+# V0.4b events: a pickpocket (dark coat, cap, a bag of loot) and a lost suitcase
+THIEF = ['..kkk..',
+         '.kkkkk.',
+         '.kwswk.',
+         '..sss..',
+         '.ggggg.',
+         'gGgggGy',
+         'sGgggyy',
+         '.dd.dd.',
+         '.d...d.']
+CASE = ['.......',
+        '..ooo..',
+        '..o.o..',
+        'bbbbbbb',
+        'bBbbbBb',
+        'bBbrbBb',
+        'bBbbbBb',
+        'bbbbbbb',
+        '.k...k.']
+
 
 def person_map(i):
     sh, sd = SHIRTS[i]
@@ -218,6 +238,10 @@ def sprites_s():
     for r in sprite_data(STRONKIE, {'y': YELLOW, 'b': NAVY, 'B': LBLUE, 'w': WHITE, 'o': GROUT}):
         o.append('\tdc.l\t' + ','.join('$%08x' % v for v in r))
     for r in sprite_data(GHOST, {'w': WHITE, 'k': NAVY, 'g': MGREY}):
+        o.append('\tdc.l\t' + ','.join('$%08x' % v for v in r))
+    for r in sprite_data(THIEF, {'k': INK, 'w': WHITE, 's': SKIN, 'g': DGREY, 'G': INK, 'y': YELLOW, 'd': NAVY}):
+        o.append('\tdc.l\t' + ','.join('$%08x' % v for v in r))
+    for r in sprite_data(CASE, {'o': DGREY, 'b': WOOD, 'B': BROWN, 'r': RED, 'k': INK}):
         o.append('\tdc.l\t' + ','.join('$%08x' % v for v in r))
     o.append('\tsection\tcode,code')
     open(os.path.join(ROOT, 'src', 'sprites.s'), 'w').write('\n'.join(o) + '\n')
@@ -681,6 +705,54 @@ def it_sign4(p):            # an information pillar on the platform
     p.ctext('i', x + 10, y + 3, WHITE); p.rect(x + 9, y + 13, 2, 3, DGREY)
 
 
+# ---- V0.4b: the station grows - STATION HALL (stage 1), GRAND TERMINAL (stage 2)
+def it_canopy(p):           # stage 1: iron pillars + lamps along the island platform, edge lines
+    x0, y0 = 256, 54
+    for x in (256, 286):                                     # yellow safety lines
+        p.vline(x + (1 if x == 256 else 0), y0, 96, YELLOW)
+    for y in range(y0 + 4, y0 + 94, 22):
+        for x in (259, 282):
+            p.rect(x, y, 3, 3, DGREEN); p.px(x, y, LGREEN)  # a green iron pillar (seen from above)
+        p.hline(262, y + 1, 20, DGREEN)                      # the beam over the platform
+        p.disc(271, y + 1, 2, YELLOW); p.px(271, y + 1, WHITE)   # the lamp
+
+
+def chandelier(p, x, y):
+    p.disc(x + 6, y + 4, 4, ORANGE)
+    for (a, b) in ((0, 4), (12, 4), (6, 0), (6, 8), (2, 1), (10, 1), (2, 7), (10, 7)):
+        p.px(x + a, y + b, YELLOW)
+    p.disc(x + 6, y + 4, 2, YELLOW); p.px(x + 6, y + 4, WHITE)
+
+
+def it_lamps(p):            # stage 1: hanging lamps over the hall
+    for x in (52, 88, 124):
+        p.rect(x + 2, 77, 5, 5, NAVY)
+        p.disc(x + 4, 79, 2, YELLOW); p.px(x + 4, 79, WHITE)
+        p.px(x + 1, 79, DGREY); p.px(x + 7, 79, DGREY)
+
+
+def it_carpet(p):           # stage 2: the red carpet from the entrance to the desks
+    x, y, w, h = 18, 70, 23, 86
+    p.rect(x, y, w, h, RED)
+    p.vline(x, y, h, YELLOW); p.vline(x + w - 1, y, h, YELLOW)
+    p.vline(x + 1, y, h, BROWN); p.vline(x + w - 2, y, h, BROWN)
+    for yy in range(y + 4, y + h - 2, 10):                   # a pattern woven in
+        p.px(x + w // 2, yy, YELLOW); p.px(x + w // 2 - 2, yy + 2, ORANGE); p.px(x + w // 2 + 2, yy + 2, ORANGE)
+
+
+def it_chand1(p): chandelier(p, 55, 92)
+def it_chand2(p): chandelier(p, 144, 124)
+
+
+def it_ring(p):             # stage 2: a gold ring around the star in the floor
+    cx, cy = 70, 131
+    for a in range(0, 360, 2):
+        import math
+        for r in (17, 18):
+            p.px(int(round(cx + r * math.cos(math.radians(a)))), int(round(cy + r * math.sin(math.radians(a)))),
+                 YELLOW if r == 17 else ORANGE)
+
+
 SHOPITEMS = [   # sheet x, sheet y, w, h, function (copied to the same x)
     (288, 0, 32, 16, it_barrier),
     (140, 192, 24, 17, it_kiosk1), (92, 192, 24, 17, it_kiosk2), (30, 192, 24, 17, it_kiosk3),
@@ -688,10 +760,15 @@ SHOPITEMS = [   # sheet x, sheet y, w, h, function (copied to the same x)
     (170, 212, 14, 8, it_decor4), (98, 234, 18, 21, it_decor5),
     (120, 0, 14, 12, it_sign1), (194, 0, 28, 10, it_sign2), (282, 20, 36, 11, it_sign3),
     (264, 20, 20, 16, it_sign4),
+    # V0.4b stages: 13 canopy, 14 lamps (hall); 15 carpet, 16-17 chandeliers, 18 gold ring (terminal)
+    (254, 92, 34, 98, it_canopy), (52, 92, 82, 8, it_lamps),
+    (18, 92, 23, 86, it_carpet), (55, 180, 13, 10, it_chand1), (144, 236, 13, 10, it_chand2),
+    (52, 104, 37, 37, it_ring),
 ]
 SHOPDEST = {'it_barrier': 38, 'it_kiosk1': 90, 'it_kiosk2': 104, 'it_kiosk3': 122,
             'it_decor1': 66, 'it_decor2': 100, 'it_decor3': 80, 'it_decor4': 140, 'it_decor5': 126,
-            'it_sign1': 27, 'it_sign2': 25, 'it_sign3': 25, 'it_sign4': 136}
+            'it_sign1': 27, 'it_sign2': 25, 'it_sign3': 25, 'it_sign4': 136,
+            'it_canopy': 54, 'it_lamps': 76, 'it_carpet': 70, 'it_chand1': 92, 'it_chand2': 124, 'it_ring': 113}
 
 
 def sheet():
@@ -908,22 +985,75 @@ ICONS = [
 ]
 
 
+# V0.4b: 16 x 16 icons for the menus
+ICONS16 = [
+    (['......kkkk......', '....kkwwwwkk....', '...kwwwrwwwwk...', '..kwwwwrwwwwwk..', '.kwwwwwrwwwwwwk.',
+      '.kwwwwwrwwwwwwk.', 'kwwwwwwrwwwwwwwk', 'kwwwwwwrrrrrwwwk', 'kwwwwwwwwwwwwwwk', 'kwwwwwwwwwwwwwwk',
+      '.kwwwwwwwwwwwwk.', '.kwwwwwwwwwwwwk.', '..kwwwwwwwwwwk..', '...kwwwwwwwwk...', '....kkwwwwkk....',
+      '......kkkk......'], {'k': NAVY, 'w': WHITE, 'r': RED}),                     # 0 speed (a clock)
+    (['.....oooooo.....', '...ooyyyyyyoo...', '..oyyyywwyyyyo..', '.oyyyyowwoyyyyo.', '.oyyyoyyyyoyyyo.',
+      'oyyyyoyyyyyyyyyo', 'oyyyyyooyyyyyyyo', 'oyyyyyyyooyyyyyo', 'oyyyyyyyyyoyyyyo', 'oyyyyoyyyyoyyyyo',
+      '.oyyyyooooyyyyo.', '.oyyyyyoowyyyyo.', '..oyyyyyyyyyyo..', '...ooyyyyyyoo...', '.....oooooo.....',
+      '................'], {'o': ORANGE, 'y': YELLOW, 'w': WHITE}),               # 1 coins (income)
+    (['......wwww......', '.....wbbbbw.....', '......wbbw......', '....ooooooooo...', '...oyyyyyyyyyo..',
+      '..oyyyyowyyyyyo.', '.oyyyyowwoyyyyyo', '.oyyyyoyyyyyyyyo', '.oyyyyyooyyyyyyo', '.oyyyyyyyoyyyyyo',
+      '.oyyyyoyyyoyyyyo', '.oyyyyyoooyyyyyo', '..oyyyyyyyyyyyo.', '...ooooooooooo..', '................',
+      '................'], {'w': WOOD, 'b': BROWN, 'o': ORANGE, 'y': YELLOW}),    # 2 coin pack (a bag)
+    (['................', '................', 'oooooooooooooooo', 'oyyyyyyyyyyyyyyo', 'oyyoooyyyyyyyyyo',
+      'oyyoyyyyywyyyyyo', 'oyyoyoyyywyyyyyo', 'oyyoooyyywyyyyyo', 'oyyyyyyyywyyyyyo', 'oyyyyyyyyyyyyyyo',
+      'oywywywywywywyyo', 'oyyyyyyyyyyyyyyo', 'oooooooooooooooo', '................', '................',
+      '................'], {'o': ORANGE, 'y': YELLOW, 'w': WHITE}),               # 3 golden ticket
+    (['.......pp.......', '......pppp......', '.....ppwwpp.....', '....ppwwpppp....', '...pppppppppp...',
+      '..pppppppppppp..', '.pppppppppppppp.', 'pppppppppppppppp', '.pppppppppppppp.', '..pppppppppppp..',
+      '...pppppppppp...', '....pppppppp....', '.....pppppp.....', '......pppp......', '.......pp.......',
+      '................'], {'p': PURPLE, 'w': PINK}),                              # 4 gem
+    (['.....bbbbbb.....', '....bbbbbbbb....', '...yyyyyyyyyy...', '....ssssssss....', '....swssswss....',
+      '....ssssssss....', '.....ssrrss.....', '......ssss......', '...bbbbbbbbbb...', '..bbbbbybbbbbb..',
+      '..bbbbbbbbbbbb..', '..bbbbbybbbbbb..', '..ss.bbbbbb.ss..', '.....bb..bb.....', '.....kk..kk.....',
+      '................'], {'b': BLUE, 'y': YELLOW, 's': SKIN, 'w': INK, 'r': RED, 'k': INK}),   # 5 porter
+    (['....hhhhhhhh....', '...hhhhhhhhhh...', '...hssssssssh...', '...sswsssswss...', '....ssssssss....',
+      '....sssrrsss....', '.....ssssss.....', '...wwwwwwwwww...', '..wwwwwrrwwwww..', '..wwwwwrrwwwww..',
+      '..wwwwwwwwwwww..', 'llllllllllllllll', 'lwwwwwwwwwwwwwwl', 'llllllllllllllll', '................',
+      '................'], {'h': BROWN, 's': SKIN, 'w': WHITE, 'r': RED, 'l': WOOD}),           # 6 clerk
+    (['...nnnnnnnnnn...', '..nnnnnnnnnnnn..', '...yyyyyyyyyy...', '....ssssssss....', '....swssswss....',
+      '....ssssssss....', '.....ssssss.....', '...nnnnnnnnnn...', '..nnnynnnnynnn..', '..nnnnnnnnnnnn..',
+      '..nnnynnnnynnn..', '..ssnnnnnnnnss..', '....nnnnnnnn....', '....nn....nn....', '....kk....kk....',
+      '................'], {'n': NAVY, 'y': YELLOW, 's': SKIN, 'w': INK, 'k': INK}),           # 7 conductor
+    (['.....rrrrrr.....', '....rrrrrrrr....', '..yyyyyyyyyyyy..', '....ssssssss....', '....swssswss....',
+      '....ssssssss....', '....kssssssk....', '.....kkkkkk.....', '...rrrrrrrrrr...', '..rrryrrrryrrr..',
+      '..rrrrrrrrrrrr..', '..rrryyyyyyrrr..', '..ssrrrrrrrrss..', '....rr....rr....', '....kk....kk....',
+      '................'], {'r': RED, 'y': YELLOW, 's': SKIN, 'w': INK, 'k': INK}),            # 8 station master
+    (['.......yy.......', '.......yy.......', '......yyyy......', '......yyyy......', 'yyyyyyyyyyyyyyyy',
+      '.yyyyyyyyyyyyyy.', '..yyyyyyyyyyyy..', '...yyyyyyyyyy...', '....yyyyyyyy....', '....yyyyyyyy....',
+      '...yyyyyyyyyy...', '...yyyy..yyyy...', '..yyy......yyy..', '..yy........yy..', '.y............y.',
+      '................'], {'y': YELLOW}),                                         # 9 star (a task)
+]
+
+
+def icon_rects(rows, cm):
+    rects = []
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            ch = row[x]
+            if ch in cm:
+                x0 = x
+                while x < len(row) and row[x] == ch:
+                    x += 1
+                rects.append((x0, y, x - x0, 1, cm[ch]))
+            else:
+                x += 1
+    return rects
+
+
 def icons_s():
     o = ['IconTab:\tdc.l\t' + ','.join('Icon%d' % i for i in range(len(ICONS)))]
     for i, (rows, cm) in enumerate(ICONS):
-        rects = []
-        for y, row in enumerate(rows):
-            x = 0
-            while x < 8:
-                ch = row[x] if x < len(row) else '.'
-                if ch in cm:
-                    x0 = x
-                    while x < 8 and x < len(row) and row[x] == ch:
-                        x += 1
-                    rects.append((x0, y, x - x0, 1, cm[ch]))
-                else:
-                    x += 1
-        o.append('Icon%d:\tdc.w\t' % i + ','.join('%d,%d,%d,%d,%d' % r for r in rects) + ',-1')
+        o.append('Icon%d:\tdc.w\t' % i + ','.join('%d,%d,%d,%d,%d' % r for r in icon_rects(rows, cm)) + ',-1')
+    o.append('BigIcons:\tdc.l\t' + ','.join('BigIcon%d' % i for i in range(len(ICONS16))))
+    for i, (rows, cm) in enumerate(ICONS16):
+        assert all(len(r) == 16 for r in rows) and len(rows) == 16, i
+        o.append('BigIcon%d:\tdc.w\t' % i + ','.join('%d,%d,%d,%d,%d' % r for r in icon_rects(rows, cm)) + ',-1')
     return o
 
 

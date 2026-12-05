@@ -551,17 +551,172 @@ CountLines:
 
 ; Popup: d0 x, d1 y, d2 w, d3 h - a framed panel
 Popup:
-	movem.l	d0-d4,-(sp)
+	; V0.4b: a station sign - navy and gold frame, PopBody inside, and a
+	; purple title bar with rivets when PopTitle is set
+	movem.l	d0-d5,-(sp)
 	bsr	MapOff				; (a full screen picture now)
-	moveq	#C_BLACK,d4
+	moveq	#C_NAVY,d4
 	bsr	FillRect
 	addq.w	#1,d0
 	addq.w	#1,d1
 	subq.w	#2,d2
 	subq.w	#2,d3
-	moveq	#C_PANEL,d4
+	moveq	#C_YELLOW,d4			; the gold trim
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#2,d3
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#2,d3
+	move.w	PopBody,d4
 	bsr	DrawPanelCol
-	movem.l	(sp)+,d0-d4
+	tst.w	PopTitle
+	beq.s	.x
+	moveq	#15,d3				; the title bar
+	moveq	#C_PURPLE,d4
+	bsr	FillRect
+	moveq	#1,d3
+	moveq	#C_PINK,d4
+	bsr	FillRect
+	add.w	#14,d1
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	addq.w	#1,d1
+	moveq	#C_YELLOW,d4
+	bsr	FillRect
+	sub.w	#11,d1				; the rivets
+	move.w	d2,d5
+	addq.w	#4,d0
+	moveq	#2,d2
+	moveq	#2,d3
+	moveq	#C_LGREY,d4
+	bsr	FillRect
+	add.w	d5,d0
+	sub.w	#10,d0
+	bsr	FillRect
+.x:	clr.w	PopTitle
+	move.w	#C_PANEL,PopBody
+	movem.l	(sp)+,d0-d5
+	rts
+
+; MenuCard: d0 x, d1 y, d2 w, d3 h, d4 colour - a card with a shadow
+MenuCard:
+	movem.l	d0-d5,-(sp)
+	move.w	d4,d5
+	movem.w	d0-d3,-(sp)
+	addq.w	#2,d0				; the shadow
+	addq.w	#2,d1
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	movem.w	(sp),d0-d3
+	moveq	#C_NAVY,d4			; the outline
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	subq.w	#2,d2
+	subq.w	#2,d3
+	move.w	d5,d4
+	bsr	FillRect
+	moveq	#1,d3				; a light top edge (light cards)
+	moveq	#C_PBLUE,d4
+	cmp.w	#C_LBLUE,d5
+	beq.s	.l
+	cmp.w	#C_WHITE,d5
+	bne.s	.nl
+.l:	bsr	FillRect
+.nl:
+	movem.w	(sp)+,d0-d3			; the round corners
+	move.w	d2,d5
+	moveq	#1,d2
+	moveq	#1,d3
+	moveq	#C_DBLUE,d4
+	bsr	FillRect
+	add.w	d5,d0
+	subq.w	#1,d0
+	bsr	FillRect
+	movem.l	(sp)+,d0-d5
+	rts
+
+; CardIcon: d0 x, d1 y, d5 = big icon - in a little rounded frame (20 x 20)
+CardIcon:
+	movem.l	d0-d5/a0,-(sp)
+	moveq	#20,d2
+	moveq	#20,d3
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	moveq	#18,d2
+	moveq	#18,d3
+	moveq	#C_PBLUE,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	lsl.w	#2,d5
+	lea	BigIcons,a0
+	move.l	(a0,d5.w),a0
+	bsr	DrawIcon
+	movem.l	(sp)+,d0-d5/a0
+	rts
+
+; CardIcon2: d0 x, d1 y, d5 = upgrade icon (8 x 8), drawn twice as big
+CardIcon2:
+	movem.l	d0-d7/a0,-(sp)
+	moveq	#20,d2
+	moveq	#20,d3
+	moveq	#C_NAVY,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	moveq	#18,d2
+	moveq	#18,d3
+	moveq	#C_PBLUE,d4
+	bsr	FillRect
+	addq.w	#1,d0
+	addq.w	#1,d1
+	move.w	d0,d6
+	move.w	d1,d7
+	lsl.w	#2,d5
+	lea	IconTab,a0
+	move.l	(a0,d5.w),a0
+.l:	move.w	(a0)+,d0
+	bmi.s	.x
+	movem.w	(a0)+,d1-d4
+	add.w	d0,d0
+	add.w	d1,d1
+	add.w	d2,d2
+	add.w	d3,d3
+	add.w	d6,d0
+	add.w	d7,d1
+	bsr	FillRect
+	bra.s	.l
+.x:	movem.l	(sp)+,d0-d7/a0
+	rts
+
+; CardBtn: d0 id, d1 x, d2 y, d3 w, d4 flags, a1 text -> a button (16 high)
+; in MenuBtns (row d0), drawn
+CardBtn:
+	movem.l	d0-d5/a0,-(sp)
+	lea	MenuBtns,a0
+	move.w	d0,d5
+	mulu	#BT_SIZE,d5
+	add.w	d5,a0
+	move.w	d1,BT_X(a0)
+	move.w	d2,BT_Y(a0)
+	move.w	d3,BT_W(a0)
+	move.w	#16,BT_H(a0)
+	move.w	d0,BT_ID(a0)
+	move.w	#-1,BT_KEY(a0)
+	move.w	d4,BT_FLAGS(a0)
+	move.l	a1,BT_TEXT(a0)
+	move.w	#-1,BT_SIZE(a0)
+	bsr	DrawButton
+	movem.l	(sp)+,d0-d5/a0
 	rts
 
 ; MsgBox: a0 title, a1 text (lines with 10).  OK button.
@@ -581,6 +736,8 @@ MsgBox:
 	lsr.w	#1,d4
 	sub.w	d4,d1				; centred on y 128
 	move.w	d1,d6
+	move.w	#1,PopTitle			; V0.4b: a title bar, dark inside
+	move.w	#C_DBLUE,PopBody
 	bsr	Popup
 	move.l	a2,a0
 	move.w	#160,d0
@@ -628,6 +785,8 @@ Confirm:
 	lsr.w	#1,d4
 	sub.w	d4,d1
 	move.w	d1,d6
+	move.w	#1,PopTitle
+	move.w	#C_DBLUE,PopBody
 	bsr	Popup
 	move.l	a2,a0
 	move.w	#160,d0

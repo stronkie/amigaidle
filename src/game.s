@@ -13,6 +13,9 @@
 ;---------------------------------------------------------------------
 SetupCity:
 	movem.l	d0-d7/a0-a6,-(sp)
+	bsr	StageOf				; V0.4b: no party for what you had
+	move.w	d0,StageNow
+	clr.w	StagePending
 	bsr	CityPalette
 	bsr	CalcCosts
 	bsr	RecalcStats
@@ -89,6 +92,7 @@ SetupCity:
 	lea	PO_SIZE(a0),a0
 	dbf	d0,.o
 	clr.w	BagOn
+	bsr	EventInit			; V0.4b
 	move.l	#-1,BagOX
 	move.l	#-1,BagOX+4
 	move.w	#FPS*40,BagTimer
@@ -118,9 +122,110 @@ CityPalette:
 	moveq	#4,d0
 .cc:	move.w	(a0)+,(a1)+
 	dbf	d0,.cc
+	bsr	StageColours			; V0.4b: dull at first, polished later
 	move.l	#CurPal,PalPtr
 	bsr	WritePalette
 	movem.l	(sp)+,d0/a0-a1
+	rts
+
+;---------------------------------------------------------------------
+; V0.4b: the station grows.  Stage 0 HALT (<80 levels in this city),
+; 1 STATION HALL (<300), 2 GRAND TERMINAL.
+;---------------------------------------------------------------------
+STAGE1		equ	80
+STAGE2		equ	300
+
+; StageOf -> d0 = the stage of the current city
+StageOf:
+	movem.l	d1-d2,-(sp)
+	moveq	#0,d1
+	moveq	#0,d2
+.l:	move.w	d2,d0
+	bsr	GetLevel
+	add.w	d0,d1
+	addq.w	#1,d2
+	cmp.w	#NUPGX,d2
+	bne.s	.l
+	moveq	#0,d0
+	cmp.w	#STAGE1,d1
+	blo.s	.x
+	moveq	#1,d0
+	cmp.w	#STAGE2,d1
+	blo.s	.x
+	moveq	#2,d0
+.x:	movem.l	(sp)+,d1-d2
+	rts
+
+; StageColours: the 5 floor colours in CurPal for the stage
+StageColours:
+	movem.l	d0-d5/a1,-(sp)
+	bsr	StageOf
+	cmp.w	#1,d0
+	beq.s	.x
+	move.w	d0,d4
+	lea	CurPal+C_FLOOR*2,a1
+	moveq	#4,d3
+.c:	move.w	(a1),d0
+	moveq	#0,d1				; the new colour
+	moveq	#8,d2				; red, green, blue nibble
+.n:	move.w	d0,d5
+	lsr.w	d2,d5
+	and.w	#15,d5
+	tst.w	d4
+	bne.s	.pol
+	add.w	#7,d5				; a halt: dull, greyer, a bit darker
+	lsr.w	#1,d5
+	bra.s	.put
+.pol:	cmp.w	#0,d2				; a terminal: warmer, brighter
+	beq.s	.put
+	addq.w	#1,d5
+	cmp.w	#15,d5
+	bls.s	.put
+	moveq	#15,d5
+.put:	lsl.w	d2,d5
+	or.w	d5,d1
+	subq.w	#4,d2
+	bpl.s	.n
+	move.w	d1,(a1)+
+	dbf	d3,.c
+.x:	movem.l	(sp)+,d0-d5/a1
+	rts
+
+; CheckStage: (once a second) grown?  -> StagePending
+CheckStage:
+	move.l	d0,-(sp)
+	bsr	StageOf
+	cmp.w	StageNow,d0
+	bls.s	.x
+	move.w	d0,StageNow
+	move.w	d0,StagePending
+.x:	move.l	(sp)+,d0
+	rts
+
+; StageUp: (the game loop) the celebration: the new look, gems, a message
+StageUp:
+	movem.l	d0-d1/a0-a1,-(sp)
+	move.w	StagePending,d1
+	clr.w	StagePending
+	bsr	CityPalette
+	move.w	#2,StationDirty
+	moveq	#3,d0
+	lea	TxtStageT1,a0
+	lea	TxtStage1,a1
+	cmp.w	#2,d1
+	bne.s	.g
+	moveq	#10,d0
+	lea	TxtStageT2,a0
+	lea	TxtStage2,a1
+.g:	add.l	d0,Gems
+	move.w	#1,TopDirty
+	move.l	a0,-(sp)
+	moveq	#SFX_FANFARE,d0
+	bsr	PlaySfx
+	move.l	(sp)+,a0
+	bsr	MsgBox
+	bsr	FullRedraw
+	movem.l	(sp)+,d0-d1/a0-a1
 	rts
 
 ; LevelPtr: a0 -> the levels (8 words) of the current city
@@ -268,8 +373,12 @@ RecalcStats:
 	moveq	#U_SIGNS,d0
 	bsr	GetLevel
 	add.w	d0,d3
-	beq.s	.nd2
 	mulu	#5,d3
+	bsr	StageOf				; V0.4b: +10% fares a stage
+	mulu	#10,d0
+	add.w	d0,d3
+	tst.w	d3
+	beq.s	.nd2
 	add.w	#100,d3
 	move.w	d3,d0
 	lea	PassValue,a0
@@ -640,6 +749,7 @@ SimStep:
 	bsr	SumIncome
 .nb:	; the coin bag
 	bsr	BagStep
+	bsr	EventStep			; V0.4b: things happen
 	movem.l	(sp)+,d0-d7/a0-a6
 	rts
 
@@ -663,7 +773,9 @@ SumIncome:
 Spawn:
 	subq.w	#1,SpawnTimer
 	bgt.s	.x
-	move.w	SpawnT,SpawnTimer
+	move.w	SpawnT,d0			; (rush hour, school trip: faster)
+	bsr	EvSpawnTime
+	move.w	d0,SpawnTimer
 	cmp.w	#MAXP,NPass
 	bhs.s	.x
 	bsr	BestDesk
@@ -688,6 +800,10 @@ Spawn:
 	moveq	#8,d0
 	bsr	RandRange
 	move.w	d0,P_COL(a0)			; the look (sprite 0-7)
+	cmp.w	#EV_SCHOOL,EvKind		; a school class: yellow shirts
+	bne.s	.ns
+	move.w	#5,P_COL(a0)
+.ns:
 	bsr	SpecialGuest
 	move.w	d2,d0
 	bsr	JoinQueue
@@ -784,7 +900,11 @@ PassPtr:
 Servers_:
 	moveq	#0,d7
 	lea	Servers,a1
-.l:	move.w	SV_HEAD(a1),d0
+.l:	cmp.w	#EV_GATE,EvKind			; V0.4b: a broken gate stops
+	bne.s	.ok
+	cmp.w	EvGate,d7
+	beq.s	.n
+.ok:	move.w	SV_HEAD(a1),d0
 	bmi.s	.n
 	bsr	PassPtr
 	tst.w	SV_ON(a1)
@@ -999,7 +1119,9 @@ TrAway:	tst.w	d7				; V0.4: platform 2 needs the second line
 	bne.s	.l1
 	move.w	#FPS*2,TR_TIMER(a2)		; (comes 2 s after it is bought)
 	rts
-.l1:	subq.w	#1,TR_TIMER(a2)
+.l1:	cmp.w	#EV_SIGNAL,EvKind		; V0.4b: no train while the signal is red
+	beq.s	.x
+	subq.w	#1,TR_TIMER(a2)
 	bgt.s	.x
 	; a new train: as many seats as the station has now
 	move.w	Seats,d0
@@ -1066,7 +1188,9 @@ TrBoard:
 	bhs.s	.go				; full
 	tst.w	TR_TIMER(a2)
 	bne.s	.x
-.go:	move.w	#3,TR_STATE(a2)
+.go:	cmp.w	#EV_SIGNAL,EvKind		; V0.4b: the signal is red
+	beq.s	.x
+	move.w	#3,TR_STATE(a2)
 	move.w	#4,TR_VEL(a2)
 	moveq	#SFX_WHISTLE,d0			; V0.4: the whistle, the doors, off
 	bsr	TrainSfx
@@ -1327,7 +1451,28 @@ BagStep:
 	beq	.gone
 	tst.w	BagKind
 	beq	.bag
-	; the ghost floats around the hall
+	cmp.w	#3,BagKind			; V0.4b: the lost suitcase waits
+	beq	.x
+	cmp.w	#2,BagKind			; V0.4b: the pickpocket runs
+	bne.s	.ghost
+	addq.w	#2,BagX
+	move.w	BagTimer,d0
+	lsr.w	#3,d0
+	and.w	#7,d0
+	move.l	a0,-(sp)
+	lea	.bob(pc),a0
+	move.b	(a0,d0.w),d0
+	move.l	(sp)+,a0
+	ext.w	d0
+	add.w	d0,BagY
+	cmp.w	#176,BagX
+	blo	.x
+	clr.w	BagOn				; got away
+	move.w	#FPS*45,BagTimer
+	lea	TxtEvAway,a0
+	bsr	ShowToast
+	rts
+.ghost:	; the ghost floats around the hall
 	move.w	BagTimer,d0
 	and.w	#1,d0
 	bne	.x
@@ -1393,13 +1538,28 @@ CollectBag:
 	lea	BagVal,a0			; take the bigger one
 	lea	BagTmp,a1
 	bsr	B_Copy
-.k:	tst.w	BagKind
+.k:	move.w	BagKind,d0
 	beq.s	.kb
-	lea	BagVal,a0			; a zapped ghost: twice as much
+	cmp.w	#3,d0				; V0.4b: the suitcase: a gem now and then
+	bne.s	.k2
+	lea	TxtEvCaseOk,a0
+	bsr	ShowToast
+	moveq	#3,d0
+	bsr	RandRange
+	tst.w	d0
+	bne.s	.kb
+	addq.l	#1,Gems
+	lea	TxtEvCaseGem,a0
+	bsr	ShowToast
+	bra.s	.kb
+.k2:	lea	BagVal,a0			; a zapped ghost / caught thief: twice
 	moveq	#1,d0
 	bsr	B_Shl
 	lea	TxtZapped,a0
-	bsr	ShowToast
+	cmp.w	#2,BagKind
+	bne.s	.k3
+	lea	TxtEvCaught,a0
+.k3:	bsr	ShowToast
 .kb:	lea	BagVal,a1
 	bsr	Earn
 	move.w	BagX,d0
@@ -1662,6 +1822,9 @@ FindBottleneck:
 	movem.l	d0-d3/a0-a1,-(sp)
 	clr.w	WarnOn
 	clr.l	WarnMsg
+	bsr	EvWarn				; V0.4b: a broken gate / signal first
+	tst.w	d0
+	bne	.x
 	; the trains: the platform full of waiting people
 	move.w	NWait,d0
 	cmp.w	#NSPOT-3,d0

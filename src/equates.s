@@ -280,6 +280,8 @@ SPRSIZE		equ	SPRH*SPRROW*16
 SPR_BAG		equ	8
 SPR_STRONKIE	equ	9
 SPR_GHOST	equ	10
+SPR_THIEF	equ	11			; V0.4b events
+SPR_CASE	equ	12
 
 ; the message box on the station (the Stronkie news line)
 TOASTX		equ	4

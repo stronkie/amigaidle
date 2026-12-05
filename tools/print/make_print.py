@@ -9,7 +9,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 NAME = 'StronkieStationTycoon'
-VER = 'V0.4'
+VER = 'V0.5'
 OUTD = os.path.join(ROOT, 'print')
 os.makedirs(OUTD, exist_ok=True)
 SKY = HexColor('#cceeff'); PANEL = HexColor('#99ccee'); DBLUE = HexColor('#1188bb')
@@ -98,6 +98,10 @@ def manual():
     y = factbox(c, M, y - 8, W - 2 * M, 'BAGS AND GHOSTS', 'Now and then a bag of coins lies on the floor, or a '
                 'ghost from Ghost Zappers floats through the hall. Click it before it disappears: a bag is worth '
                 'half a minute of income, a zapped ghost twice that!', col=GREEN)
+    y = factbox(c, M, y - 6, W - 2 * M, 'THINGS HAPPEN', 'Rush hour, a school trip, a pickpocket (click him!), a lost '
+                'suitcase, a broken gate or a red signal (click FIX!): react fast for a reward. Your station also '
+                'grows: a halt, a STATION HALL at 80 levels, a GRAND TERMINAL at 300 - each +10% fares and gems.',
+                col=ORANGE)
     c.showPage()
 
     y = page('UPGRADES')
